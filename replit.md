@@ -15,14 +15,15 @@ Preferred communication style: Simple, everyday language.
 - **Routing**: Wouter for lightweight client-side routing
 - **State Management**: TanStack Query for server state management and caching
 - **UI Framework**: Shadcn/ui components built on Radix UI primitives for accessibility
-- **Styling**: Tailwind CSS with custom design system and CSS variables for theming
+- **Styling**: Tailwind CSS with modern gradient design system and glass effects
 - **Build Tool**: Vite for fast development and optimized production builds
 
 ### Backend Architecture
 - **Runtime**: Node.js with Express.js framework
 - **Language**: TypeScript for type safety across the entire stack
 - **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
-- **Database Provider**: Neon Database (serverless PostgreSQL)
+- **Database Provider**: Neon Database (serverless PostgreSQL) - **RECENTLY ADDED**
+- **Storage**: DatabaseStorage class with persistent data storage
 - **API Design**: RESTful API with JSON responses
 - **Middleware**: Custom logging, error handling, and CORS support
 
@@ -49,10 +50,11 @@ Preferred communication style: Simple, everyday language.
 
 ### Backend Storage Layer
 - **Storage Interface**: Abstracted data access layer with comprehensive CRUD operations
+- **Database Integration**: PostgreSQL with Drizzle ORM for persistent data storage
 - **User Management**: Authentication, profile management, and statistics
 - **Service Management**: CRUD operations with filtering and search capabilities
 - **Product Management**: Marketplace operations with condition and category filtering
-- **Review System**: Rating and feedback management
+- **Review System**: Rating and feedback management with automatic user rating updates
 
 ## Data Flow
 
