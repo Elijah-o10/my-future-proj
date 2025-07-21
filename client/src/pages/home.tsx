@@ -1,0 +1,225 @@
+import Header from "@/components/header";
+import HeroSection from "@/components/hero-section";
+import ServiceCard from "@/components/service-card";
+import ProductCard from "@/components/product-card";
+import UserProfileCard from "@/components/user-profile-card";
+import Footer from "@/components/footer";
+import { useQuery } from "@tanstack/react-query";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "wouter";
+import { ServiceWithDetails, ProductWithDetails, ServiceCategory, ProductCategory } from "@shared/schema";
+
+export default function Home() {
+  const { data: services, isLoading: servicesLoading } = useQuery<ServiceWithDetails[]>({
+    queryKey: ["/api/services"],
+  });
+
+  const { data: products, isLoading: productsLoading } = useQuery<ProductWithDetails[]>({
+    queryKey: ["/api/products"],
+  });
+
+  const { data: serviceCategories } = useQuery<ServiceCategory[]>({
+    queryKey: ["/api/service-categories"],
+  });
+
+  const { data: productCategories } = useQuery<ProductCategory[]>({
+    queryKey: ["/api/product-categories"],
+  });
+
+  const featuredServices = services?.slice(0, 3) || [];
+  const featuredProducts = products?.slice(0, 4) || [];
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <Header />
+      <HeroSection />
+      
+      {/* Services Section */}
+      <section id="services" className="py-16 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900 mb-4">Popular Services</h2>
+            <p className="text-lg text-slate-600">Trusted professionals ready to help with your needs</p>
+          </div>
+
+          {/* Service Categories */}
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-12">
+            {serviceCategories?.map((category) => (
+              <Link key={category.id} href={`/services?category=${category.id}`}>
+                <div className="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer text-center">
+                  <i className={`${category.icon} text-3xl text-blue-600 mb-3`}></i>
+                  <h3 className="font-medium text-slate-900">{category.name}</h3>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Featured Service Providers */}
+          <h3 className="text-2xl font-bold text-slate-900 mb-8">Featured Service Providers</h3>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {servicesLoading ? (
+              Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="card-hover p-6">
+                  <Skeleton className="w-full h-48 rounded-t-xl mb-4" />
+                  <Skeleton className="h-6 w-3/4 mb-2" />
+                  <Skeleton className="h-4 w-full mb-4" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ))
+            ) : (
+              featuredServices.map((service) => (
+                <ServiceCard key={service.id} service={service} />
+              ))
+            )}
+          </div>
+
+          <div className="text-center mt-12">
+            <Link href="/services">
+              <button className="btn-secondary">View All Services</button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Marketplace Section */}
+      <section id="marketplace" className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900 mb-4">Marketplace</h2>
+            <p className="text-lg text-slate-600">Discover great products from local businesses and community members</p>
+          </div>
+
+          {/* Product Categories */}
+          <div className="flex flex-wrap justify-center gap-3 mb-12">
+            <Link href="/marketplace">
+              <button className="bg-emerald-100 text-emerald-800 px-4 py-2 rounded-full font-medium hover:bg-emerald-200 transition-colors">
+                All Products
+              </button>
+            </Link>
+            {productCategories?.slice(0, 5).map((category) => (
+              <Link key={category.id} href={`/marketplace?category=${category.id}`}>
+                <button className="bg-slate-100 text-slate-700 px-4 py-2 rounded-full font-medium hover:bg-slate-200 transition-colors">
+                  {category.name}
+                </button>
+              </Link>
+            ))}
+          </div>
+
+          {/* Featured Products */}
+          <h3 className="text-2xl font-bold text-slate-900 mb-8">Featured Products</h3>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {productsLoading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="card-hover p-4">
+                  <Skeleton className="w-full h-48 rounded-t-xl mb-4" />
+                  <Skeleton className="h-6 w-3/4 mb-2" />
+                  <Skeleton className="h-4 w-full mb-4" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+              ))
+            ) : (
+              featuredProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))
+            )}
+          </div>
+
+          <div className="text-center mt-12">
+            <Link href="/marketplace">
+              <button className="bg-white hover:bg-slate-50 text-emerald-600 px-8 py-3 rounded-lg font-medium border border-emerald-600 transition-colors">
+                View All Products
+              </button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* User Profile Showcase */}
+      <section className="py-16 bg-slate-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-slate-900 mb-4">Trusted Community Members</h2>
+            <p className="text-lg text-slate-600">See reviews, ratings, and qualifications that build trust</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {/* Mock user profile cards for demonstration */}
+            {[1, 2, 3, 4].map((id) => (
+              <UserProfileCard key={id} userId={id} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section id="how-it-works" className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold text-slate-900 mb-4">How ServiceMarket Works</h2>
+            <p className="text-lg text-slate-600">Simple steps to connect with services and find great products</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div className="text-center">
+              <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i className="fas fa-search text-2xl text-blue-600"></i>
+              </div>
+              <h3 className="text-xl font-semibold text-slate-900 mb-4">1. Search & Browse</h3>
+              <p className="text-slate-600">Find exactly what you need with our powerful search and filtering tools. Browse services by category or discover unique products from local sellers.</p>
+            </div>
+
+            <div className="text-center">
+              <div className="bg-emerald-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i className="fas fa-user-check text-2xl text-emerald-600"></i>
+              </div>
+              <h3 className="text-xl font-semibold text-slate-900 mb-4">2. Review & Choose</h3>
+              <p className="text-slate-600">Check profiles, reviews, and qualifications to make informed decisions. Our verified community ensures quality and trustworthiness.</p>
+            </div>
+
+            <div className="text-center">
+              <div className="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i className="fas fa-handshake text-2xl text-purple-600"></i>
+              </div>
+              <h3 className="text-xl font-semibold text-slate-900 mb-4">3. Connect & Complete</h3>
+              <p className="text-slate-600">Message directly with service providers or sellers. Complete your transaction with confidence using our secure platform.</p>
+            </div>
+          </div>
+
+          <div className="mt-16 bg-slate-50 rounded-2xl p-8 md:p-12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+              <div>
+                <h3 className="text-2xl font-bold text-slate-900 mb-4">Join Our Community</h3>
+                <p className="text-slate-600 mb-6">Whether you're offering services, selling products, or looking for both - ServiceMarket makes it easy to connect with your local community.</p>
+                <div className="space-y-3">
+                  <div className="flex items-center">
+                    <i className="fas fa-check-circle text-emerald-500 mr-3"></i>
+                    <span className="text-slate-700">Verified profiles and reviews</span>
+                  </div>
+                  <div className="flex items-center">
+                    <i className="fas fa-check-circle text-emerald-500 mr-3"></i>
+                    <span className="text-slate-700">Secure messaging and payments</span>
+                  </div>
+                  <div className="flex items-center">
+                    <i className="fas fa-check-circle text-emerald-500 mr-3"></i>
+                    <span className="text-slate-700">24/7 customer support</span>
+                  </div>
+                </div>
+              </div>
+              <div className="text-center lg:text-right">
+                <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-colors inline-flex items-center">
+                  Get Started Today
+                  <i className="fas fa-arrow-right ml-2"></i>
+                </button>
+                <p className="text-sm text-slate-600 mt-3">Free to join • No monthly fees</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}

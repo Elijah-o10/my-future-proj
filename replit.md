@@ -1,0 +1,106 @@
+# ServiceMarket - Community Services & Marketplace Platform
+
+## Overview
+
+ServiceMarket is a modern full-stack web application that connects communities through trusted services and quality products. Users can find local service providers, browse and purchase products, and build their reputation through reviews and ratings. The platform serves as a comprehensive marketplace for both services and products within local communities.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript for type safety and modern development
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack Query for server state management and caching
+- **UI Framework**: Shadcn/ui components built on Radix UI primitives for accessibility
+- **Styling**: Tailwind CSS with custom design system and CSS variables for theming
+- **Build Tool**: Vite for fast development and optimized production builds
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js framework
+- **Language**: TypeScript for type safety across the entire stack
+- **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
+- **Database Provider**: Neon Database (serverless PostgreSQL)
+- **API Design**: RESTful API with JSON responses
+- **Middleware**: Custom logging, error handling, and CORS support
+
+### Deployment Strategy
+- **Development**: Vite dev server with hot module replacement
+- **Production**: ESBuild for server bundling, static file serving for client
+- **Environment**: Designed for Replit deployment with development banner integration
+
+## Key Components
+
+### Database Schema (Shared)
+- **Users**: Comprehensive user profiles with service provider capabilities, ratings, and verification status
+- **Services**: Service listings with categories, pricing, location, and multimedia support
+- **Products**: Product marketplace with categories, conditions, and seller information
+- **Reviews**: Rating and review system for both services and products
+- **Categories**: Organized categorization for both services and products
+
+### Frontend Components
+- **Header/Footer**: Navigation and branding with responsive design
+- **Hero Section**: Tabbed search interface for services and products
+- **Service/Product Cards**: Reusable components for displaying listings
+- **User Profile Cards**: Comprehensive user information with stats and qualifications
+- **UI Components**: Complete design system using Shadcn/ui
+
+### Backend Storage Layer
+- **Storage Interface**: Abstracted data access layer with comprehensive CRUD operations
+- **User Management**: Authentication, profile management, and statistics
+- **Service Management**: CRUD operations with filtering and search capabilities
+- **Product Management**: Marketplace operations with condition and category filtering
+- **Review System**: Rating and feedback management
+
+## Data Flow
+
+1. **Client Requests**: React components make API calls using TanStack Query
+2. **Server Processing**: Express routes handle requests and validate data using Zod schemas
+3. **Database Operations**: Drizzle ORM performs type-safe database operations
+4. **Response Handling**: JSON responses with error handling and logging
+5. **Client Updates**: TanStack Query manages caching and UI updates
+
+## External Dependencies
+
+### Core Framework Dependencies
+- **React Ecosystem**: React, React DOM, TypeScript support
+- **Routing & State**: Wouter for routing, TanStack Query for server state
+- **Database**: Drizzle ORM with PostgreSQL dialect, Neon serverless database
+- **Validation**: Zod for runtime type checking and schema validation
+- **UI Framework**: Radix UI primitives, Lucide icons, class-variance-authority
+
+### Development Tools
+- **Build Tools**: Vite with React plugin, ESBuild for production
+- **Development**: TSX for TypeScript execution, Replit integration plugins
+- **Styling**: Tailwind CSS with PostCSS and Autoprefixer
+- **Type Checking**: TypeScript with strict configuration
+
+### Styling & Design
+- **Component Library**: Shadcn/ui with "new-york" style variant
+- **CSS Framework**: Tailwind CSS with custom color palette and design tokens
+- **Icons**: Font Awesome for service/product icons, Lucide React for UI icons
+- **Responsive Design**: Mobile-first approach with breakpoint management
+
+## Deployment Strategy
+
+### Development Environment
+- **Hot Reloading**: Vite development server with HMR
+- **Error Handling**: Runtime error overlay for development debugging
+- **Logging**: Comprehensive request/response logging with duration tracking
+- **Replit Integration**: Development banner and cartographer plugin support
+
+### Production Build
+- **Client Build**: Vite builds optimized React application to `dist/public`
+- **Server Build**: ESBuild bundles Express server to `dist/index.js`
+- **Static Serving**: Express serves built client files in production
+- **Environment Variables**: Database URL and environment-specific configuration
+
+### Database Management
+- **Migrations**: Drizzle migrations in `./migrations` directory
+- **Schema**: Centralized schema definition in `shared/schema.ts`
+- **Connection**: Environment-based database URL configuration
+- **Development**: `db:push` command for schema synchronization
+
+The architecture emphasizes type safety, developer experience, and scalability while maintaining a clean separation between client and server concerns. The shared schema approach ensures consistency across the full stack.
