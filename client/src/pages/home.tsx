@@ -1,9 +1,9 @@
-import Header from "@/components/header";
-import HeroSection from "@/components/hero-section";
-import ServiceCard from "@/components/service-card";
-import ProductCard from "@/components/product-card";
-import UserProfileCard from "@/components/user-profile-card";
-import Footer from "@/components/footer";
+import Header from "../components/header";
+import HeroSection from "../components/hero-section";
+import ServiceCard from "../components/service-card";
+import ProductCard from "../components/product-card";
+import UserProfileCard from "../components/user-profile-card";
+import Footer from "../components/footer";
 import { useQuery } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "wouter";
@@ -30,16 +30,16 @@ export default function Home() {
   const featuredProducts = products?.slice(0, 4) || [];
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-emerald-50">
       <Header />
       <HeroSection />
       
       {/* Services Section */}
-      <section id="services" className="py-16 bg-slate-50">
+      <section id="services" className="py-20 bg-gradient-to-r from-purple-50/50 to-white/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">Popular Services</h2>
-            <p className="text-lg text-slate-600">Trusted professionals ready to help with your needs</p>
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold gradient-text mb-6">Popular Services</h2>
+            <p className="text-xl text-slate-600">Trusted professionals ready to help with your needs</p>
           </div>
 
           {/* Service Categories */}
@@ -83,11 +83,11 @@ export default function Home() {
       </section>
 
       {/* Marketplace Section */}
-      <section id="marketplace" className="py-16 bg-white">
+      <section id="marketplace" className="py-20 bg-gradient-to-l from-emerald-50/50 to-white/50 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">Marketplace</h2>
-            <p className="text-lg text-slate-600">Discover great products from local businesses and community members</p>
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold gradient-text mb-6">Marketplace</h2>
+            <p className="text-xl text-slate-600">Discover great products from local businesses and community members</p>
           </div>
 
           {/* Product Categories */}
@@ -137,11 +137,11 @@ export default function Home() {
       </section>
 
       {/* User Profile Showcase */}
-      <section className="py-16 bg-slate-50">
+      <section className="py-20 bg-gradient-to-r from-purple-50/30 to-emerald-50/30 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">Trusted Community Members</h2>
-            <p className="text-lg text-slate-600">See reviews, ratings, and qualifications that build trust</p>
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold gradient-text mb-6">Trusted Community Members</h2>
+            <p className="text-xl text-slate-600">See reviews, ratings, and qualifications that build trust</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -154,11 +154,11 @@ export default function Home() {
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="py-16 bg-white">
+      <section id="how-it-works" className="py-20 bg-white/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-slate-900 mb-4">How ServiceMarket Works</h2>
-            <p className="text-lg text-slate-600">Simple steps to connect with services and find great products</p>
+          <div className="text-center mb-20">
+            <h2 className="text-4xl font-bold gradient-text mb-6">How ServiceMarket Works</h2>
+            <p className="text-xl text-slate-600">Simple steps to connect with services and find great products</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">

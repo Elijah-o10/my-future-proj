@@ -13,7 +13,7 @@
   --card-foreground: hsl(222, 84%, 4.9%);
   --border: hsl(214, 32%, 91%);
   --input: hsl(214, 32%, 91%);
-  --primary: hsl(207, 90%, 54%);
+  --primary: hsl(260, 84%, 66%);
   --primary-foreground: hsl(210, 40%, 98%);
   --secondary: hsl(210, 40%, 96%);
   --secondary-foreground: hsl(222, 47%, 11%);
@@ -22,21 +22,27 @@
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(210, 40%, 98%);
   --ring: hsl(222, 84%, 4.9%);
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   
-  /* Custom colors for marketplace */
+  /* Custom modern colors */
+  --gradient-primary: linear-gradient(135deg, hsl(260, 84%, 66%) 0%, hsl(280, 90%, 70%) 100%);
+  --gradient-secondary: linear-gradient(135deg, hsl(158, 64%, 52%) 0%, hsl(180, 64%, 55%) 100%);
   --emerald-50: hsl(151, 81%, 96%);
   --emerald-100: hsl(149, 80%, 90%);
   --emerald-600: hsl(158, 64%, 52%);
   --emerald-700: hsl(158, 64%, 42%);
   
-  /* Slate colors */
+  /* Modern neutral palette */
   --slate-50: hsl(210, 40%, 98%);
   --slate-100: hsl(210, 40%, 96%);
   --slate-200: hsl(214, 32%, 91%);
   --slate-600: hsl(215, 16%, 46.9%);
   --slate-700: hsl(215, 25%, 26.7%);
   --slate-900: hsl(222, 84%, 4.9%);
+  
+  /* Glass effect variables */
+  --glass-bg: hsla(0, 0%, 100%, 0.8);
+  --glass-border: hsla(0, 0%, 100%, 0.2);
 }
 
 .dark {
@@ -74,19 +80,27 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors;
+    @apply bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105;
   }
   
   .btn-secondary {
-    @apply bg-white hover:bg-slate-50 text-blue-600 px-4 py-2 rounded-lg font-medium border border-blue-600 transition-colors;
+    @apply bg-white/80 backdrop-blur-sm hover:bg-white text-purple-600 px-6 py-3 rounded-xl font-medium border border-purple-200 transition-all duration-300 hover:shadow-lg hover:scale-105;
   }
   
   .btn-emerald {
-    @apply bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium transition-colors;
+    @apply bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105;
   }
   
   .card-hover {
-    @apply bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow border border-slate-200;
+    @apply bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 border border-white/20 hover:scale-105;
+  }
+  
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl;
+  }
+  
+  .gradient-text {
+    @apply bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent;
   }
   
   .text-slate-600 {

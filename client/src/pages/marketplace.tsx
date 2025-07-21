@@ -1,6 +1,6 @@
-import Header from "@/components/header";
-import ProductCard from "@/components/product-card";
-import Footer from "@/components/footer";
+import Header from "../components/header";
+import ProductCard from "../components/product-card";
+import Footer from "../components/footer";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";

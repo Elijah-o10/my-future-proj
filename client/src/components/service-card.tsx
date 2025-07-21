@@ -11,45 +11,51 @@ export default function ServiceCard({ service }: ServiceCardProps) {
   const userImage = service.user.profileImage || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face`;
 
   return (
-    <div className="card-hover">
-      <img
-        src={serviceImage}
-        alt={service.title}
-        className="w-full h-48 object-cover rounded-t-xl"
-      />
+    <div className="card-hover group overflow-hidden">
+      <div className="relative">
+        <img
+          src={serviceImage}
+          alt={service.title}
+          className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
+        />
+        <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
+          <span className="text-lg font-bold gradient-text">${parseFloat(service.startingPrice).toFixed(0)}</span>
+        </div>
+      </div>
       <div className="p-6">
-        <div className="flex items-center mb-3">
+        <div className="flex items-center mb-4">
           <Link href={`/profile/${service.user.id}`}>
             <img
               src={userImage}
               alt={`${service.user.firstName} ${service.user.lastName}`}
-              className="w-12 h-12 rounded-full object-cover mr-3 cursor-pointer hover:ring-2 hover:ring-blue-500 transition-all"
+              className="w-14 h-14 rounded-full object-cover mr-4 cursor-pointer hover:ring-4 hover:ring-purple-200 transition-all"
             />
           </Link>
           <div>
-            <h4 className="font-semibold text-slate-900">{service.title}</h4>
-            <div className="flex items-center">
+            <h4 className="font-bold text-slate-900 text-lg group-hover:text-purple-700 transition-colors">{service.title}</h4>
+            <div className="flex items-center mt-1">
               <div className="flex text-amber-400 mr-2">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <i
                     key={i}
-                    className={`fas fa-star ${i < Math.floor(service.avgRating) ? "" : "opacity-30"}`}
+                    className={`fas fa-star text-sm ${i < Math.floor(service.avgRating) ? "" : "opacity-30"}`}
                   ></i>
                 ))}
               </div>
-              <span className="text-sm text-slate-600">
+              <span className="text-sm text-slate-600 font-medium">
                 {service.avgRating.toFixed(1)} ({service.reviewCount} reviews)
               </span>
             </div>
           </div>
         </div>
-        <p className="text-slate-600 mb-4 line-clamp-3">{service.description}</p>
+        <p className="text-slate-600 mb-6 line-clamp-3 leading-relaxed">{service.description}</p>
         <div className="flex items-center justify-between">
-          <span className="text-lg font-semibold text-slate-900">
-            Starting at ${parseFloat(service.startingPrice).toFixed(0)}
-          </span>
-          <button className="btn-primary">
-            Contact
+          <div className="text-sm text-slate-500">
+            <i className="fas fa-map-marker-alt mr-1"></i>
+            {service.location}
+          </div>
+          <button className="btn-primary text-sm px-4 py-2">
+            <i className="fas fa-envelope mr-2"></i>Contact
           </button>
         </div>
       </div>

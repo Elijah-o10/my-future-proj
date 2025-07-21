@@ -20,13 +20,13 @@ export default function Header() {
   ];
 
   return (
-    <header className="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-40">
+    <header className="bg-white/80 backdrop-blur-md shadow-lg border-b border-white/20 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center">
             <div className="flex-shrink-0">
               <Link href="/">
-                <h1 className="text-2xl font-bold text-blue-600 cursor-pointer">ServiceMarket</h1>
+                <h1 className="text-3xl font-bold gradient-text cursor-pointer">ServiceMarket</h1>
               </Link>
             </div>
           </div>
@@ -34,19 +34,19 @@ export default function Header() {
           <nav className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => (
               <Link key={link.path} href={link.path}>
-                <a className={`font-medium transition-colors ${
+                <span className={`font-semibold transition-colors cursor-pointer ${
                   isActiveLink(link.path)
-                    ? "text-blue-600"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "text-purple-600"
+                    : "text-slate-700 hover:text-purple-600"
                 }`}>
                   {link.label}
-                </a>
+                </span>
               </Link>
             ))}
           </nav>
 
           <div className="hidden md:flex items-center space-x-4">
-            <Button variant="ghost" className="text-slate-600 hover:text-slate-900">
+            <Button variant="ghost" className="text-slate-700 hover:text-purple-600 font-semibold">
               Sign In
             </Button>
             <Button className="btn-primary">
@@ -66,8 +66,8 @@ export default function Header() {
                 <nav className="flex flex-col space-y-4 mt-8">
                   {navLinks.map((link) => (
                     <Link key={link.path} href={link.path}>
-                      <a
-                        className={`font-medium transition-colors py-2 ${
+                      <span
+                        className={`font-medium transition-colors py-2 cursor-pointer block ${
                           isActiveLink(link.path)
                             ? "text-blue-600"
                             : "text-slate-600 hover:text-slate-900"
@@ -75,7 +75,7 @@ export default function Header() {
                         onClick={() => setIsOpen(false)}
                       >
                         {link.label}
-                      </a>
+                      </span>
                     </Link>
                   ))}
                   <div className="pt-4 border-t space-y-2">

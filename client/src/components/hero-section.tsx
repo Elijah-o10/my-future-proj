@@ -27,45 +27,46 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <section className="bg-gradient-to-br from-purple-600 via-purple-700 to-emerald-600 text-white relative overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-800/20 to-emerald-800/20"></div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-10">
         <div className="text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold text-slate-900 mb-6">
+          <h1 className="text-5xl sm:text-7xl font-bold mb-8 leading-tight">
             Find Local Services & 
-            <span className="text-blue-600"> Great Products</span>
+            <span className="bg-gradient-to-r from-emerald-300 to-emerald-100 bg-clip-text text-transparent"> Great Products</span>
           </h1>
-          <p className="text-xl text-slate-600 mb-12 max-w-3xl mx-auto">
+          <p className="text-2xl text-purple-100 mb-16 max-w-4xl mx-auto leading-relaxed">
             Connect with trusted service providers in your area and discover amazing products from local businesses and community members.
           </p>
 
           {/* Tabbed Search Interface */}
-          <div className="max-w-4xl mx-auto">
-            <div className="flex bg-slate-100 rounded-lg p-1 mb-6">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex bg-white/10 backdrop-blur-sm rounded-2xl p-2 mb-8">
               <button
-                className={`flex-1 py-3 px-4 rounded-md font-medium transition-all ${
+                className={`flex-1 py-4 px-6 rounded-xl font-semibold transition-all duration-300 ${
                   activeTab === "services"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600"
+                    ? "bg-white text-purple-700 shadow-lg scale-105"
+                    : "text-white/80 hover:text-white hover:bg-white/10"
                 }`}
                 onClick={() => setActiveTab("services")}
               >
-                <i className="fas fa-wrench mr-2"></i>Services
+                <i className="fas fa-wrench mr-3"></i>Services
               </button>
               <button
-                className={`flex-1 py-3 px-4 rounded-md font-medium transition-all ${
+                className={`flex-1 py-4 px-6 rounded-xl font-semibold transition-all duration-300 ${
                   activeTab === "products"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-600"
+                    ? "bg-white text-purple-700 shadow-lg scale-105"
+                    : "text-white/80 hover:text-white hover:bg-white/10"
                 }`}
                 onClick={() => setActiveTab("products")}
               >
-                <i className="fas fa-shopping-bag mr-2"></i>Products
+                <i className="fas fa-shopping-bag mr-3"></i>Products
               </button>
             </div>
 
             {/* Services Search */}
             {activeTab === "services" && (
-              <div className="bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+              <div className="glass-card p-8">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-slate-700 mb-2">What service do you need?</label>
@@ -88,16 +89,16 @@ export default function HeroSection() {
                 </div>
                 <Button
                   onClick={handleSearchServices}
-                  className="w-full mt-4 btn-primary py-3"
+                  className="w-full mt-6 btn-primary text-lg py-4"
                 >
-                  Search Services
+                  <i className="fas fa-search mr-2"></i>Search Services
                 </Button>
               </div>
             )}
 
             {/* Products Search */}
             {activeTab === "products" && (
-              <div className="bg-white rounded-xl shadow-lg p-6 border border-slate-200">
+              <div className="glass-card p-8">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-slate-700 mb-2">What are you looking for?</label>
@@ -128,9 +129,9 @@ export default function HeroSection() {
                 </div>
                 <Button
                   onClick={handleSearchProducts}
-                  className="w-full mt-4 btn-emerald py-3"
+                  className="w-full mt-6 btn-emerald text-lg py-4"
                 >
-                  Search Products
+                  <i className="fas fa-search mr-2"></i>Search Products
                 </Button>
               </div>
             )}

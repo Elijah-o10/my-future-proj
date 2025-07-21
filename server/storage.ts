@@ -122,6 +122,231 @@ export class MemStorage implements IStorage {
       const id = this.currentProductCategoryId++;
       this.productCategories.set(id, { id, ...categ });
     });
+
+    // Initialize sample users
+    const sampleUsers = [
+      {
+        username: "mike_pools",
+        email: "mike@poolpro.com",
+        password: "hashed_password",
+        firstName: "Mike",
+        lastName: "Johnson",
+        profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+        bio: "Professional pool cleaner with 10+ years experience. Licensed and insured.",
+        location: "Miami, FL",
+        phone: "(555) 123-4567",
+        isServiceProvider: true,
+        isVerified: true,
+        rating: "4.8",
+        reviewCount: 127,
+      },
+      {
+        username: "sarah_walker",
+        email: "sarah@dogwalks.com",
+        password: "hashed_password",
+        firstName: "Sarah",
+        lastName: "Davis",
+        profileImage: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
+        bio: "Reliable dog walker and pet sitter. Your pets are in loving hands!",
+        location: "Austin, TX",
+        phone: "(555) 234-5678",
+        isServiceProvider: true,
+        isVerified: true,
+        rating: "4.9",
+        reviewCount: 89,
+      },
+      {
+        username: "emma_clean",
+        email: "emma@sparkleshine.com",
+        password: "hashed_password",
+        firstName: "Emma",
+        lastName: "Wilson",
+        profileImage: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
+        bio: "Detail-oriented house cleaner with eco-friendly products. Your home will sparkle!",
+        location: "Denver, CO",
+        phone: "(555) 345-6789",
+        isServiceProvider: true,
+        isVerified: true,
+        rating: "4.7",
+        reviewCount: 156,
+      },
+      {
+        username: "alex_seller",
+        email: "alex@marketplace.com",
+        password: "hashed_password",
+        firstName: "Alex",
+        lastName: "Chen",
+        profileImage: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
+        bio: "Tech enthusiast selling quality electronics and gadgets.",
+        location: "San Francisco, CA",
+        phone: "(555) 456-7890",
+        isServiceProvider: false,
+        isVerified: true,
+        rating: "4.6",
+        reviewCount: 43,
+      },
+    ];
+
+    sampleUsers.forEach(userData => {
+      const id = this.currentUserId++;
+      const user: User = {
+        ...userData,
+        id,
+        joinedAt: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000), // Random date within last year
+      };
+      this.users.set(id, user);
+    });
+
+    // Initialize sample services
+    const sampleServices = [
+      {
+        userId: 1,
+        categoryId: 1,
+        title: "Professional Pool Cleaning & Maintenance",
+        description: "Complete pool cleaning service including skimming, vacuuming, chemical balancing, and equipment inspection. Weekly, bi-weekly, or monthly service available.",
+        startingPrice: "85.00",
+        location: "Miami, FL",
+        images: ["https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop"],
+        qualifications: ["Licensed Pool Contractor", "Insured", "10+ Years Experience"],
+        isActive: true,
+      },
+      {
+        userId: 2,
+        categoryId: 2,
+        title: "Reliable Dog Walking & Pet Sitting",
+        description: "Professional dog walking and pet sitting services. I'll treat your furry friends like family! Available for daily walks, overnight sitting, and pet care.",
+        startingPrice: "25.00",
+        location: "Austin, TX",
+        images: ["https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=800&h=600&fit=crop"],
+        qualifications: ["Pet First Aid Certified", "Bonded & Insured", "Background Checked"],
+        isActive: true,
+      },
+      {
+        userId: 3,
+        categoryId: 3,
+        title: "Eco-Friendly House Cleaning",
+        description: "Deep cleaning service using only eco-friendly, non-toxic products. Perfect for families with children and pets. Standard and deep cleaning options available.",
+        startingPrice: "120.00",
+        location: "Denver, CO",
+        images: ["https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&h=600&fit=crop"],
+        qualifications: ["Green Cleaning Certified", "Bonded & Insured", "5+ Years Experience"],
+        isActive: true,
+      },
+    ];
+
+    sampleServices.forEach(serviceData => {
+      const id = this.currentServiceId++;
+      const service: Service = {
+        ...serviceData,
+        id,
+        createdAt: new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000), // Random date within last 3 months
+      };
+      this.services.set(id, service);
+    });
+
+    // Initialize sample products
+    const sampleProducts = [
+      {
+        userId: 4,
+        categoryId: 1,
+        title: "MacBook Pro 16-inch (2023)",
+        description: "Excellent condition MacBook Pro with M2 chip, 16GB RAM, 512GB SSD. Perfect for professional work and creative projects. Includes original charger and box.",
+        price: "1899.00",
+        condition: "like-new",
+        images: ["https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=600&fit=crop"],
+        location: "San Francisco, CA",
+        isActive: true,
+      },
+      {
+        userId: 4,
+        categoryId: 1,
+        title: "iPhone 14 Pro - Space Black",
+        description: "Mint condition iPhone 14 Pro, 128GB. No scratches, always used with case and screen protector. Includes original packaging and accessories.",
+        price: "849.00",
+        condition: "like-new",
+        images: ["https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=800&h=600&fit=crop"],
+        location: "San Francisco, CA",
+        isActive: true,
+      },
+      {
+        userId: 1,
+        categoryId: 2,
+        title: "Vintage Teak Dining Table",
+        description: "Beautiful mid-century modern teak dining table, seats 6-8 people. Some minor wear consistent with age, but very sturdy and functional.",
+        price: "450.00",
+        condition: "used",
+        images: ["https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop"],
+        location: "Miami, FL",
+        isActive: true,
+      },
+      {
+        userId: 2,
+        categoryId: 4,
+        title: "Professional Tennis Racket Set",
+        description: "Wilson Pro Staff racket set with carrying case, extra strings, and grip tape. Great for intermediate to advanced players.",
+        price: "180.00",
+        condition: "used",
+        images: ["https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=800&h=600&fit=crop"],
+        location: "Austin, TX",
+        isActive: true,
+      },
+    ];
+
+    sampleProducts.forEach(productData => {
+      const id = this.currentProductId++;
+      const product: Product = {
+        ...productData,
+        id,
+        createdAt: new Date(Date.now() - Math.random() * 60 * 24 * 60 * 60 * 1000), // Random date within last 2 months
+      };
+      this.products.set(id, product);
+    });
+
+    // Initialize sample reviews
+    const sampleReviews = [
+      {
+        fromUserId: 4,
+        toUserId: 1,
+        serviceId: 1,
+        productId: null,
+        rating: 5,
+        comment: "Mike did an amazing job cleaning our pool! Very professional and thorough. Highly recommend!",
+      },
+      {
+        fromUserId: 1,
+        toUserId: 2,
+        serviceId: 2,
+        productId: null,
+        rating: 5,
+        comment: "Sarah is fantastic with our dog Max. He's always excited to see her and comes back happy and tired.",
+      },
+      {
+        fromUserId: 2,
+        toUserId: 3,
+        serviceId: 3,
+        productId: null,
+        rating: 4,
+        comment: "Great cleaning service! House was spotless and smelled amazing. Will definitely book again.",
+      },
+      {
+        fromUserId: 3,
+        toUserId: 4,
+        serviceId: null,
+        productId: 1,
+        rating: 5,
+        comment: "MacBook was exactly as described. Fast shipping and great communication. Thanks Alex!",
+      },
+    ];
+
+    sampleReviews.forEach(reviewData => {
+      const id = this.currentReviewId++;
+      const review: Review = {
+        ...reviewData,
+        id,
+        createdAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000), // Random date within last month
+      };
+      this.reviews.set(id, review);
+    });
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -140,6 +365,12 @@ export class MemStorage implements IStorage {
       rating: "0",
       reviewCount: 0,
       joinedAt: new Date(),
+      location: insertUser.location || null,
+      profileImage: insertUser.profileImage || null,
+      bio: insertUser.bio || null,
+      phone: insertUser.phone || null,
+      isServiceProvider: insertUser.isServiceProvider || false,
+      isVerified: insertUser.isVerified || false,
     };
     this.users.set(id, user);
     return user;
@@ -160,7 +391,11 @@ export class MemStorage implements IStorage {
 
   async createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory> {
     const id = this.currentServiceCategoryId++;
-    const serviceCategory: ServiceCategory = { id, ...category };
+    const serviceCategory: ServiceCategory = { 
+      id, 
+      ...category,
+      description: category.description || null
+    };
     this.serviceCategories.set(id, serviceCategory);
     return serviceCategory;
   }
@@ -219,6 +454,9 @@ export class MemStorage implements IStorage {
       ...insertService,
       id,
       createdAt: new Date(),
+      images: insertService.images || null,
+      qualifications: insertService.qualifications || null,
+      isActive: insertService.isActive !== false,
     };
     this.services.set(id, service);
     return service;
@@ -239,7 +477,11 @@ export class MemStorage implements IStorage {
 
   async createProductCategory(category: InsertProductCategory): Promise<ProductCategory> {
     const id = this.currentProductCategoryId++;
-    const productCategory: ProductCategory = { id, ...category };
+    const productCategory: ProductCategory = { 
+      id, 
+      ...category,
+      description: category.description || null
+    };
     this.productCategories.set(id, productCategory);
     return productCategory;
   }
@@ -293,6 +535,9 @@ export class MemStorage implements IStorage {
       ...insertProduct,
       id,
       createdAt: new Date(),
+      location: insertProduct.location || null,
+      images: insertProduct.images || null,
+      isActive: insertProduct.isActive !== false,
     };
     this.products.set(id, product);
     return product;
@@ -325,6 +570,9 @@ export class MemStorage implements IStorage {
       ...insertReview,
       id,
       createdAt: new Date(),
+      serviceId: insertReview.serviceId || null,
+      productId: insertReview.productId || null,
+      comment: insertReview.comment || null,
     };
     this.reviews.set(id, review);
     
