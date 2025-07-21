@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 export default function Header() {
   const [location] = useLocation();
+  const [currentUser, setCurrentUser] = useState<any>(null);
+
+  useEffect(() => {
+    const user = localStorage.getItem("user");
+    if (user) {
+      setCurrentUser(JSON.parse(user));
+    }
+  }, []);
   const [isOpen, setIsOpen] = useState(false);
 
   const isActiveLink = (path: string) => {
@@ -46,12 +54,41 @@ export default function Header() {
           </nav>
 
           <div className="hidden md:flex items-center space-x-4">
-            <Button variant="ghost" className="text-slate-700 hover:text-purple-600 font-semibold">
-              Sign In
-            </Button>
-            <Button className="btn-primary">
-              Get Started
-            </Button>
+            {currentUser ? (
+              <div className="flex items-center space-x-4">
+                <Link href="/dashboard">
+                  <Button variant="ghost" className="text-slate-700 hover:text-purple-600 font-semibold">
+                    <i className="fas fa-tachometer-alt mr-2"></i>
+                    Dashboard
+                  </Button>
+                </Link>
+                <Link href={`/profile/${currentUser.id}`}>
+                  <div className="flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity">
+                    <img
+                      src={currentUser.profileImage || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"}
+                      alt={currentUser.firstName}
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                    <span className="text-slate-700 font-medium">
+                      {currentUser.firstName}
+                    </span>
+                  </div>
+                </Link>
+              </div>
+            ) : (
+              <>
+                <Link href="/auth">
+                  <Button variant="ghost" className="text-slate-700 hover:text-purple-600 font-semibold">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link href="/auth">
+                  <Button className="btn-primary">
+                    Get Started
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
           
           {/* Mobile menu */}

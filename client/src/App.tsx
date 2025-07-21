@@ -8,14 +8,22 @@ import Home from "./pages/home";
 import Services from "./pages/services";
 import Marketplace from "./pages/marketplace";
 import Profile from "./pages/profile";
+import ServiceDetail from "./pages/service-detail";
+import ProductDetail from "./pages/product-detail";
+import Auth from "./pages/auth";
+import Dashboard from "./pages/dashboard";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/services" component={Services} />
+      <Route path="/service/:id" component={ServiceDetail} />
       <Route path="/marketplace" component={Marketplace} />
+      <Route path="/product/:id" component={ProductDetail} />
       <Route path="/profile/:id" component={Profile} />
+      <Route path="/auth" component={Auth} />
+      <Route path="/dashboard" component={Dashboard} />
       <Route component={NotFound} />
     </Switch>
   );

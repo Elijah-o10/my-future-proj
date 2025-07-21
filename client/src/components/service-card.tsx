@@ -11,17 +11,18 @@ export default function ServiceCard({ service }: ServiceCardProps) {
   const userImage = service.user.profileImage || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face`;
 
   return (
-    <div className="card-hover group overflow-hidden">
-      <div className="relative">
-        <img
-          src={serviceImage}
-          alt={service.title}
-          className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
-        />
-        <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
-          <span className="text-lg font-bold gradient-text">${parseFloat(service.startingPrice).toFixed(0)}</span>
+    <Link href={`/service/${service.id}`}>
+      <div className="card-hover group overflow-hidden cursor-pointer">
+        <div className="relative">
+          <img
+            src={serviceImage}
+            alt={service.title}
+            className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
+          />
+          <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
+            <span className="text-lg font-bold gradient-text">${parseFloat(service.startingPrice).toFixed(0)}</span>
+          </div>
         </div>
-      </div>
       <div className="p-6">
         <div className="flex items-center mb-4">
           <Link href={`/profile/${service.user.id}`}>
@@ -49,16 +50,17 @@ export default function ServiceCard({ service }: ServiceCardProps) {
           </div>
         </div>
         <p className="text-slate-600 mb-6 line-clamp-3 leading-relaxed">{service.description}</p>
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-slate-500">
-            <i className="fas fa-map-marker-alt mr-1"></i>
-            {service.location}
+          <div className="flex items-center justify-between">
+            <div className="text-sm text-slate-500">
+              <i className="fas fa-map-marker-alt mr-1"></i>
+              {service.location}
+            </div>
+            <button className="btn-primary text-sm px-4 py-2">
+              <i className="fas fa-envelope mr-2"></i>Contact
+            </button>
           </div>
-          <button className="btn-primary text-sm px-4 py-2">
-            <i className="fas fa-envelope mr-2"></i>Contact
-          </button>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

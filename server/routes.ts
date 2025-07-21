@@ -146,7 +146,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const reviews = await storage.getReviewsForUser(userId);
       res.json(reviews);
     } catch (error) {
-      res.status(500).json({ message: "Failed to get reviews" });
+      res.status(500).json({ message: "Failed to get user reviews" });
+    }
+  });
+
+  app.get("/api/users/:id/services", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const services = await storage.getServicesByUser(userId);
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get user services" });
+    }
+  });
+
+  app.get("/api/users/:id/products", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const products = await storage.getProductsByUser(userId);
+      res.json(products);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get user products" });
+    }
+  });
+
+  app.get("/api/services/:id/reviews", async (req, res) => {
+    try {
+      const serviceId = parseInt(req.params.id);
+      const reviews = await storage.getReviewsForService(serviceId);
+      res.json(reviews);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get service reviews" });
+    }
+  });
+
+  app.get("/api/products/:id/reviews", async (req, res) => {
+    try {
+      const productId = parseInt(req.params.id);
+      const reviews = await storage.getReviewsForProduct(productId);
+      res.json(reviews);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get product reviews" });
     }
   });
 

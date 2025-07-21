@@ -29,53 +29,55 @@ export default function ProductCard({ product }: ProductCardProps) {
   };
 
   return (
-    <div className="card-hover group overflow-hidden">
-      <div className="relative">
-        <img
-          src={productImage}
-          alt={product.title}
-          className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
-        />
-        <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
-          <span className="text-lg font-bold gradient-text">${parseFloat(product.price).toFixed(0)}</span>
+    <Link href={`/product/${product.id}`}>
+      <div className="card-hover group overflow-hidden cursor-pointer">
+        <div className="relative">
+          <img
+            src={productImage}
+            alt={product.title}
+            className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
+          />
+          <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
+            <span className="text-lg font-bold gradient-text">${parseFloat(product.price).toFixed(0)}</span>
+          </div>
+          <div className="absolute top-4 left-4">
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getConditionBadgeColor(product.condition)}`}>
+              {formatCondition(product.condition)}
+            </span>
+          </div>
         </div>
-        <div className="absolute top-4 left-4">
-          <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getConditionBadgeColor(product.condition)}`}>
-            {formatCondition(product.condition)}
-          </span>
-        </div>
-      </div>
       <div className="p-6">
         <h4 className="font-bold text-slate-900 mb-3 text-lg group-hover:text-purple-700 transition-colors">{product.title}</h4>
         <p className="text-slate-600 mb-4 line-clamp-2 leading-relaxed">{product.description}</p>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <Link href={`/profile/${product.user.id}`}>
-              <img
-                src={userImage}
-                alt={`${product.user.firstName} ${product.user.lastName}`}
-                className="w-8 h-8 rounded-full object-cover mr-3 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition-all"
-              />
-            </Link>
-            <div>
-              <span className="text-sm text-slate-600 font-medium">
-                {product.user.firstName} {product.user.lastName.charAt(0)}.
-              </span>
-              <div className="flex text-amber-400 mt-1">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <i
-                    key={i}
-                    className={`fas fa-star text-xs ${i < Math.floor(parseFloat(product.user.rating || "0")) ? "" : "opacity-30"}`}
-                  ></i>
-                ))}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <Link href={`/profile/${product.user.id}`}>
+                <img
+                  src={userImage}
+                  alt={`${product.user.firstName} ${product.user.lastName}`}
+                  className="w-8 h-8 rounded-full object-cover mr-3 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition-all"
+                />
+              </Link>
+              <div>
+                <span className="text-sm text-slate-600 font-medium">
+                  {product.user.firstName} {product.user.lastName.charAt(0)}.
+                </span>
+                <div className="flex text-amber-400 mt-1">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <i
+                      key={i}
+                      className={`fas fa-star text-xs ${i < Math.floor(parseFloat(product.user.rating || "0")) ? "" : "opacity-30"}`}
+                    ></i>
+                  ))}
+                </div>
               </div>
             </div>
+            <button className="btn-emerald text-sm px-4 py-2">
+              <i className="fas fa-shopping-cart mr-2"></i>View
+            </button>
           </div>
-          <button className="btn-emerald text-sm px-4 py-2">
-            <i className="fas fa-shopping-cart mr-2"></i>View
-          </button>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
