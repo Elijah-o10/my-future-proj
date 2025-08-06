@@ -226,7 +226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(services);
     } catch (error) {
       console.error("Error getting nearby services:", error);
-      res.status(500).json({ message: "Failed to get nearby services" });
+      res.status(500).json({ message: "Failed to get nearby services", error: error instanceof Error ? error.message : String(error) });
     }
   });
 
@@ -256,7 +256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(products);
     } catch (error) {
       console.error("Error getting nearby products:", error);
-      res.status(500).json({ message: "Failed to get nearby products" });
+      res.status(500).json({ message: "Failed to get nearby products", error: error instanceof Error ? error.message : String(error) });
     }
   });
 

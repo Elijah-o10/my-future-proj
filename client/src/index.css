@@ -146,4 +146,14 @@
   .border-slate-200 {
     border-color: hsl(214, 32%, 91%);
   }
+  
+  /* Ensure all input text is black */
+  input, textarea, select {
+    color: hsl(210, 24%, 20%) !important;
+  }
+  
+  /* Fix input placeholder text */
+  input::placeholder, textarea::placeholder {
+    color: hsl(215, 16%, 46.9%) !important;
+  }
 }

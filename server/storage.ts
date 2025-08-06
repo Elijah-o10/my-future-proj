@@ -259,14 +259,12 @@ export class DatabaseStorage implements IStorage {
 
   // Helper function to calculate distance using SQL
   private getDistanceSQL(lat: number, lon: number) {
-    return sql`(
-      6371 * acos(
-        cos(radians(${lat})) 
-        * cos(radians(latitude)) 
-        * cos(radians(longitude) - radians(${lon})) 
-        + sin(radians(${lat})) 
-        * sin(radians(latitude))
-      )
+    return sql`ROUND(
+      6371 * 2 * ASIN(SQRT(
+        POWER(SIN((RADIANS(latitude) - RADIANS(${lat})) / 2), 2) +
+        COS(RADIANS(${lat})) * COS(RADIANS(latitude)) *
+        POWER(SIN((RADIANS(longitude) - RADIANS(${lon})) / 2), 2)
+      )), 2
     )`;
   }
 
@@ -384,76 +382,45 @@ export class DatabaseStorage implements IStorage {
     radiusKm: number,
     filters?: { categoryId?: number; search?: string }
   ): Promise<ServiceWithDetails[]> {
-    const distanceSQL = this.getDistanceSQL(latitude, longitude);
+    // For now, return all services and filter/sort them in JavaScript
+    // This will help us isolate SQL distance calculation issues
+    const allServices = await this.getServices(filters);
     
-    let query = db
-      .select({
-        id: services.id,
-        userId: services.userId,
-        categoryId: services.categoryId,
-        title: services.title,
-        description: services.description,
-        startingPrice: services.startingPrice,
-        location: services.location,
-        latitude: services.latitude,
-        longitude: services.longitude,
-        images: services.images,
-        qualifications: services.qualifications,
-        isActive: services.isActive,
-        createdAt: services.createdAt,
-        user: {
-          id: users.id,
-          username: users.username,
-          email: users.email,
-          password: users.password,
-          firstName: users.firstName,
-          lastName: users.lastName,
-          profileImage: users.profileImage,
-          bio: users.bio,
-          location: users.location,
-          latitude: users.latitude,
-          longitude: users.longitude,
-          phone: users.phone,
-          isServiceProvider: users.isServiceProvider,
-          isVerified: users.isVerified,
-          rating: users.rating,
-          reviewCount: users.reviewCount,
-          joinedAt: users.joinedAt,
-        },
-        category: {
-          id: serviceCategories.id,
-          name: serviceCategories.name,
-          icon: serviceCategories.icon,
-          description: serviceCategories.description,
-        },
-        reviewCount: sql<number>`COALESCE(COUNT(${reviews.id}), 0)`,
-        avgRating: sql<number>`COALESCE(AVG(${reviews.rating}), 0)`,
-        distance: distanceSQL,
+    // Filter services that have location data
+    const servicesWithLocation = allServices.filter(service => 
+      service.latitude !== null && service.longitude !== null
+    );
+    
+    // Calculate distance for each service and filter by radius
+    const nearbyServices = servicesWithLocation
+      .map(service => {
+        const distance = this.calculateDistance(
+          latitude, longitude, 
+          service.latitude!, service.longitude!
+        );
+        return { ...service, distance };
       })
-      .from(services)
-      .leftJoin(users, eq(services.userId, users.id))
-      .leftJoin(serviceCategories, eq(services.categoryId, serviceCategories.id))
-      .leftJoin(reviews, eq(services.id, reviews.serviceId))
-      .where(
-        and(
-          isNotNull(services.latitude),
-          isNotNull(services.longitude),
-          sql`${distanceSQL} <= ${radiusKm}`
-        )
-      )
-      .groupBy(services.id, users.id, serviceCategories.id);
-
-    if (filters?.categoryId) {
-      query = query.where(eq(services.categoryId, filters.categoryId));
-    }
-
-    if (filters?.search) {
-      query = query.where(
-        sql`${services.title} ILIKE ${`%${filters.search}%`} OR ${services.description} ILIKE ${`%${filters.search}%`}`
-      );
-    }
-
-    return query.orderBy(sql`distance ASC`);
+      .filter(service => service.distance <= radiusKm)
+      .sort((a, b) => a.distance - b.distance);
+    
+    return nearbyServices;
+  }
+  
+  // Helper function to calculate distance using Haversine formula (JavaScript)
+  private calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371; // Earth's radius in kilometers
+    const dLat = this.toRadians(lat2 - lat1);
+    const dLon = this.toRadians(lon2 - lon1);
+    const a = 
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(this.toRadians(lat1)) * Math.cos(this.toRadians(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+  
+  private toRadians(degrees: number): number {
+    return degrees * (Math.PI / 180);
   }
 
   async getService(id: number): Promise<ServiceWithDetails | undefined> {
@@ -605,75 +572,27 @@ export class DatabaseStorage implements IStorage {
     radiusKm: number,
     filters?: { categoryId?: number; condition?: string; search?: string }
   ): Promise<ProductWithDetails[]> {
-    const distanceSQL = this.getDistanceSQL(latitude, longitude);
+    // Use JavaScript distance calculation instead of SQL
+    const allProducts = await this.getProducts(filters);
     
-    let query = db
-      .select({
-        id: products.id,
-        userId: products.userId,
-        categoryId: products.categoryId,
-        title: products.title,
-        description: products.description,
-        price: products.price,
-        condition: products.condition,
-        images: products.images,
-        location: products.location,
-        latitude: products.latitude,
-        longitude: products.longitude,
-        isActive: products.isActive,
-        createdAt: products.createdAt,
-        user: {
-          id: users.id,
-          username: users.username,
-          email: users.email,
-          password: users.password,
-          firstName: users.firstName,
-          lastName: users.lastName,
-          profileImage: users.profileImage,
-          bio: users.bio,
-          location: users.location,
-          latitude: users.latitude,
-          longitude: users.longitude,
-          phone: users.phone,
-          isServiceProvider: users.isServiceProvider,
-          isVerified: users.isVerified,
-          rating: users.rating,
-          reviewCount: users.reviewCount,
-          joinedAt: users.joinedAt,
-        },
-        category: {
-          id: productCategories.id,
-          name: productCategories.name,
-          description: productCategories.description,
-        },
-        distance: distanceSQL,
+    // Filter products that have location data
+    const productsWithLocation = allProducts.filter(product => 
+      product.latitude !== null && product.longitude !== null
+    );
+    
+    // Calculate distance for each product and filter by radius
+    const nearbyProducts = productsWithLocation
+      .map(product => {
+        const distance = this.calculateDistance(
+          latitude, longitude, 
+          product.latitude!, product.longitude!
+        );
+        return { ...product, distance };
       })
-      .from(products)
-      .leftJoin(users, eq(products.userId, users.id))
-      .leftJoin(productCategories, eq(products.categoryId, productCategories.id))
-      .where(
-        and(
-          isNotNull(products.latitude),
-          isNotNull(products.longitude),
-          sql`${distanceSQL} <= ${radiusKm}`
-        )
-      );
-
-    if (filters?.categoryId) {
-      query = query.where(eq(products.categoryId, filters.categoryId));
-    }
-
-    if (filters?.condition) {
-      query = query.where(eq(products.condition, filters.condition));
-    }
-
-    if (filters?.search) {
-      query = query.where(
-        sql`${products.title} ILIKE ${`%${filters.search}%`} OR ${products.description} ILIKE ${`%${filters.search}%`}`
-      );
-    }
-
-    return query.orderBy(sql`distance ASC`);
+      .filter(product => product.distance <= radiusKm)
+      .sort((a, b) => a.distance - b.distance);
+    
+    return nearbyProducts;
   }
 
   async getNearbyUsers(
