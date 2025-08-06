@@ -222,12 +222,27 @@ export default function ServiceDetail() {
 
             {/* Contact Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button className="btn-primary flex-1" size="lg">
+              <Button 
+                className="btn-primary flex-1" 
+                size="lg"
+                onClick={() => {
+                  const subject = `Inquiry about ${service.title}`;
+                  const body = `Hi ${service.user.firstName},\n\nI'm interested in your service: ${service.title}\n\nPlease let me know your availability and provide a quote.\n\nThank you!`;
+                  window.location.href = `mailto:${service.user.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                }}
+              >
                 <i className="fas fa-envelope mr-2"></i>
                 Get Quote
               </Button>
               {service.user.phone && (
-                <Button variant="outline" className="flex-1" size="lg">
+                <Button 
+                  variant="outline" 
+                  className="flex-1" 
+                  size="lg"
+                  onClick={() => {
+                    window.location.href = `tel:${service.user.phone}`;
+                  }}
+                >
                   <i className="fas fa-phone mr-2"></i>
                   Call Now
                 </Button>

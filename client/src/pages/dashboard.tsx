@@ -160,9 +160,11 @@ export default function Dashboard() {
           <TabsContent value="services" className="mt-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-slate-900">Your Services</h2>
-              <Button className="btn-primary">
-                <i className="fas fa-plus mr-2"></i>Add New Service
-              </Button>
+              <Link href="/services/new">
+                <Button className="btn-primary">
+                  <i className="fas fa-plus mr-2"></i>Add New Service
+                </Button>
+              </Link>
             </div>
             
             {myServices && myServices.length > 0 ? (
@@ -184,9 +186,11 @@ export default function Dashboard() {
                           ${parseFloat(service.startingPrice).toFixed(0)}
                         </span>
                         <div className="flex space-x-2">
-                          <Button variant="outline" size="sm">
-                            <i className="fas fa-edit mr-1"></i>Edit
-                          </Button>
+                          <Link href={`/services/edit/${service.id}`}>
+                            <Button variant="outline" size="sm">
+                              <i className="fas fa-edit mr-1"></i>Edit
+                            </Button>
+                          </Link>
                           <Link href={`/service/${service.id}`}>
                             <Button variant="outline" size="sm">
                               <i className="fas fa-eye mr-1"></i>View
@@ -204,9 +208,11 @@ export default function Dashboard() {
                   <i className="fas fa-tools text-4xl text-slate-400 mb-4"></i>
                   <h3 className="text-xl font-semibold text-slate-700 mb-2">No services yet</h3>
                   <p className="text-slate-600 mb-6">Start offering your services to the community</p>
-                  <Button className="btn-primary">
-                    <i className="fas fa-plus mr-2"></i>Add Your First Service
-                  </Button>
+                  <Link href="/services/new">
+                    <Button className="btn-primary">
+                      <i className="fas fa-plus mr-2"></i>Add Your First Service
+                    </Button>
+                  </Link>
                 </CardContent>
               </Card>
             )}
@@ -215,9 +221,11 @@ export default function Dashboard() {
           <TabsContent value="products" className="mt-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-slate-900">Your Products</h2>
-              <Button className="btn-emerald">
-                <i className="fas fa-plus mr-2"></i>List New Product
-              </Button>
+              <Link href="/products/new">
+                <Button className="btn-emerald">
+                  <i className="fas fa-plus mr-2"></i>List New Product
+                </Button>
+              </Link>
             </div>
             
             {myProducts && myProducts.length > 0 ? (
@@ -242,9 +250,11 @@ export default function Dashboard() {
                         </Badge>
                       </div>
                       <div className="flex justify-between mt-4">
-                        <Button variant="outline" size="sm">
-                          <i className="fas fa-edit mr-1"></i>Edit
-                        </Button>
+                        <Link href={`/products/edit/${product.id}`}>
+                          <Button variant="outline" size="sm">
+                            <i className="fas fa-edit mr-1"></i>Edit
+                          </Button>
+                        </Link>
                         <Link href={`/product/${product.id}`}>
                           <Button variant="outline" size="sm">
                             <i className="fas fa-eye mr-1"></i>View
@@ -261,9 +271,11 @@ export default function Dashboard() {
                   <i className="fas fa-shopping-bag text-4xl text-slate-400 mb-4"></i>
                   <h3 className="text-xl font-semibold text-slate-700 mb-2">No products listed</h3>
                   <p className="text-slate-600 mb-6">Start selling your items to the community</p>
-                  <Button className="btn-emerald">
-                    <i className="fas fa-plus mr-2"></i>List Your First Product
-                  </Button>
+                  <Link href="/products/new">
+                    <Button className="btn-emerald">
+                      <i className="fas fa-plus mr-2"></i>List Your First Product
+                    </Button>
+                  </Link>
                 </CardContent>
               </Card>
             )}

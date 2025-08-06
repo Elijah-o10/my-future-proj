@@ -116,12 +116,33 @@ export default function Header() {
                     </Link>
                   ))}
                   <div className="pt-4 border-t space-y-2">
-                    <Button variant="ghost" className="w-full justify-start">
-                      Sign In
-                    </Button>
-                    <Button className="w-full btn-primary">
-                      Get Started
-                    </Button>
+                    {currentUser ? (
+                      <div className="space-y-2">
+                        <Link href="/dashboard">
+                          <Button variant="ghost" className="w-full justify-start" onClick={() => setIsOpen(false)}>
+                            <i className="fas fa-tachometer-alt mr-2"></i>Dashboard
+                          </Button>
+                        </Link>
+                        <Link href={`/profile/${currentUser.id}`}>
+                          <Button variant="ghost" className="w-full justify-start" onClick={() => setIsOpen(false)}>
+                            <i className="fas fa-user mr-2"></i>My Profile
+                          </Button>
+                        </Link>
+                      </div>
+                    ) : (
+                      <>
+                        <Link href="/auth">
+                          <Button variant="ghost" className="w-full justify-start" onClick={() => setIsOpen(false)}>
+                            Sign In
+                          </Button>
+                        </Link>
+                        <Link href="/auth">
+                          <Button className="w-full btn-primary" onClick={() => setIsOpen(false)}>
+                            Get Started
+                          </Button>
+                        </Link>
+                      </>
+                    )}
                   </div>
                 </nav>
               </SheetContent>

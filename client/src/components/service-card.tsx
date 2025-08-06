@@ -57,7 +57,13 @@ export default function ServiceCard({ service }: ServiceCardProps) {
               <i className="fas fa-map-marker-alt mr-1"></i>
               {service.location}
             </div>
-            <button className="btn-primary text-sm px-4 py-2">
+            <button 
+              className="btn-primary text-sm px-4 py-2"
+              onClick={(e) => {
+                e.stopPropagation();
+                window.location.href = `/service/${service.id}`;
+              }}
+            >
               <i className="fas fa-envelope mr-2"></i>Contact
             </button>
           </div>

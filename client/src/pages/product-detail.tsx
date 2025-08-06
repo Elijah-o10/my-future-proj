@@ -238,13 +238,35 @@ export default function ProductDetail() {
 
             {/* Contact Buttons */}
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button className="btn-emerald flex-1" size="lg">
+              <Button 
+                className="btn-emerald flex-1" 
+                size="lg"
+                onClick={() => {
+                  const subject = `Inquiry about ${product.title}`;
+                  const body = `Hi ${product.user.firstName},\n\nI'm interested in purchasing your product: ${product.title}\n\nIs it still available? Please let me know.\n\nThank you!`;
+                  window.location.href = `mailto:${product.user.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+                }}
+              >
                 <i className="fas fa-envelope mr-2"></i>
                 Contact Seller
               </Button>
-              <Button variant="outline" className="flex-1" size="lg">
-                <i className="fas fa-heart mr-2"></i>
-                Save Item
+              <Button 
+                variant="outline" 
+                className="flex-1" 
+                size="lg"
+                onClick={() => {
+                  const text = `Check out this product: ${product.title} - $${product.price}`;
+                  const url = window.location.href;
+                  if (navigator.share) {
+                    navigator.share({ title: product.title, text, url });
+                  } else {
+                    navigator.clipboard.writeText(`${text} - ${url}`);
+                    // You could add a toast notification here
+                  }
+                }}
+              >
+                <i className="fas fa-share mr-2"></i>
+                Share Product
               </Button>
             </div>
 

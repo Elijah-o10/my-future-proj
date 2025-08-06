@@ -12,6 +12,7 @@ import ServiceDetail from "./pages/service-detail";
 import ProductDetail from "./pages/product-detail";
 import Auth from "./pages/auth";
 import Dashboard from "./pages/dashboard";
+import ComingSoon from "./pages/coming-soon";
 
 function Router() {
   return (
@@ -24,6 +25,10 @@ function Router() {
       <Route path="/profile/:id" component={Profile} />
       <Route path="/auth" component={Auth} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/services/new" component={ComingSoon} />
+      <Route path="/services/edit/:id" component={ComingSoon} />
+      <Route path="/products/new" component={ComingSoon} />
+      <Route path="/products/edit/:id" component={ComingSoon} />
       <Route component={NotFound} />
     </Switch>
   );

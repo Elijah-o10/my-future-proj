@@ -74,7 +74,13 @@ export default function ProductCard({ product }: ProductCardProps) {
                 </div>
               </div>
             </div>
-            <button className="btn-emerald text-sm px-4 py-2">
+            <button 
+              className="btn-emerald text-sm px-4 py-2"
+              onClick={(e) => {
+                e.stopPropagation();
+                window.location.href = `/product/${product.id}`;
+              }}
+            >
               <i className="fas fa-shopping-cart mr-2"></i>View
             </button>
           </div>
