@@ -13,12 +13,14 @@ import ProductDetail from "./pages/product-detail";
 import Auth from "./pages/auth";
 import Dashboard from "./pages/dashboard";
 import ComingSoon from "./pages/coming-soon";
+import Nearby from "./pages/nearby";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/services" component={Services} />
+      <Route path="/nearby" component={Nearby} />
       <Route path="/service/:id" component={ServiceDetail} />
       <Route path="/marketplace" component={Marketplace} />
       <Route path="/product/:id" component={ProductDetail} />

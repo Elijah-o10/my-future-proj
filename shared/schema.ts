@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, decimal, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, decimal, timestamp, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -12,6 +12,8 @@ export const users = pgTable("users", {
   profileImage: text("profile_image"),
   bio: text("bio"),
   location: text("location"),
+  latitude: real("latitude"),
+  longitude: real("longitude"),
   phone: text("phone"),
   isServiceProvider: boolean("is_service_provider").default(false),
   isVerified: boolean("is_verified").default(false),
@@ -35,6 +37,8 @@ export const services = pgTable("services", {
   description: text("description").notNull(),
   startingPrice: decimal("starting_price", { precision: 10, scale: 2 }).notNull(),
   location: text("location").notNull(),
+  latitude: real("latitude"),
+  longitude: real("longitude"),
   images: text("images").array(),
   qualifications: text("qualifications").array(),
   isActive: boolean("is_active").default(true),
@@ -57,6 +61,8 @@ export const products = pgTable("products", {
   condition: text("condition").notNull(), // "new", "like-new", "used", "handmade"
   images: text("images").array(),
   location: text("location"),
+  latitude: real("latitude"),
+  longitude: real("longitude"),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });

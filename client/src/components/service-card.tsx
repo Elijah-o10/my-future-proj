@@ -41,12 +41,12 @@ export default function ServiceCard({ service }: ServiceCardProps) {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <i
                     key={i}
-                    className={`fas fa-star text-sm ${i < Math.floor(service.avgRating) ? "" : "opacity-30"}`}
+                    className={`fas fa-star text-sm ${i < Math.floor(Number(service.avgRating || 0)) ? "" : "opacity-30"}`}
                   ></i>
                 ))}
               </div>
               <span className="text-sm text-slate-600 font-medium">
-                {service.avgRating.toFixed(1)} ({service.reviewCount} reviews)
+                {Number(service.avgRating || 0).toFixed(1)} ({service.reviewCount} reviews)
               </span>
             </div>
           </div>

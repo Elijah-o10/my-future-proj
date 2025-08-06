@@ -22,7 +22,7 @@ import {
   type UserWithStats,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, sql, like, ilike } from "drizzle-orm";
+import { eq, and, desc, sql, like, ilike, between, isNotNull } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -61,6 +61,12 @@ export interface IStorage {
   
   // User stats
   getUserWithStats(id: number): Promise<UserWithStats | undefined>;
+  
+  // Location-based queries
+  getNearbyServices(latitude: number, longitude: number, radiusKm: number, filters?: { categoryId?: number; search?: string }): Promise<ServiceWithDetails[]>;
+  getNearbyProducts(latitude: number, longitude: number, radiusKm: number, filters?: { categoryId?: number; condition?: string; search?: string }): Promise<ProductWithDetails[]>;
+  getNearbyUsers(latitude: number, longitude: number, radiusKm: number, isServiceProvider?: boolean): Promise<User[]>;
+  updateUserLocation(userId: number, latitude: number, longitude: number, location?: string): Promise<User | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -77,76 +83,52 @@ export class DatabaseStorage implements IStorage {
         return; // Data already exists
       }
 
-      // Initialize service categories
-      const serviceCategs = [
-        { name: "Pool Cleaning", icon: "fas fa-swimmer", description: "Professional pool maintenance and cleaning services" },
-        { name: "Dog Walking", icon: "fas fa-dog", description: "Pet walking and sitting services" },
-        { name: "House Cleaning", icon: "fas fa-home", description: "Residential cleaning services" },
-        { name: "Gardening", icon: "fas fa-leaf", description: "Landscaping and garden maintenance" },
-        { name: "Handyman", icon: "fas fa-tools", description: "General repairs and maintenance" },
-        { name: "Car Detailing", icon: "fas fa-car", description: "Vehicle cleaning and detailing" },
-      ];
-
-      await db.insert(serviceCategories).values(serviceCategs);
-
-      // Initialize product categories
-      const productCategs = [
-        { name: "Electronics", description: "Phones, computers, and gadgets" },
-        { name: "Home & Garden", description: "Furniture, decor, and garden items" },
-        { name: "Clothing", description: "Fashion and accessories" },
-        { name: "Sports & Recreation", description: "Sports equipment and outdoor gear" },
-        { name: "Books & Media", description: "Books, movies, and music" },
-        { name: "Automotive", description: "Car parts and accessories" },
-      ];
-
-      await db.insert(productCategories).values(productCategs);
-
-      // Initialize sample users
+      // Sample users with location data
       const sampleUsers = [
         {
           username: "mike_pools",
-          email: "mike@poolpro.com",
+          email: "mike@poolcleaning.com",
           password: "hashed_password",
           firstName: "Mike",
           lastName: "Johnson",
           profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
-          bio: "Professional pool cleaner with 10+ years experience. Licensed and insured.",
+          bio: "Professional pool cleaning specialist with 8+ years of experience. Licensed and insured.",
           location: "Miami, FL",
-          phone: "(555) 123-4567",
+          latitude: 25.7617,
+          longitude: -80.1918,
+          phone: "(305) 555-0123",
           isServiceProvider: true,
           isVerified: true,
-          rating: "4.8",
-          reviewCount: 127,
         },
         {
           username: "sarah_walker",
-          email: "sarah@dogwalks.com",
+          email: "sarah@walkingservices.com",
           password: "hashed_password",
           firstName: "Sarah",
-          lastName: "Davis",
-          profileImage: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
-          bio: "Reliable dog walker and pet sitter. Your pets are in loving hands!",
+          lastName: "Martinez",
+          profileImage: "https://images.unsplash.com/photo-1494790108755-2616b169fb5c?w=150&h=150&fit=crop&crop=face",
+          bio: "Certified dog walker and pet sitter. Your furry friends are in good hands!",
           location: "Austin, TX",
-          phone: "(555) 234-5678",
+          latitude: 30.2672,
+          longitude: -97.7431,
+          phone: "(512) 555-0156",
           isServiceProvider: true,
           isVerified: true,
-          rating: "4.9",
-          reviewCount: 89,
         },
         {
           username: "emma_clean",
-          email: "emma@sparkleshine.com",
+          email: "emma@cleaningpro.com",
           password: "hashed_password",
           firstName: "Emma",
           lastName: "Wilson",
-          profileImage: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
-          bio: "Detail-oriented house cleaner with eco-friendly products. Your home will sparkle!",
-          location: "Denver, CO",
-          phone: "(555) 345-6789",
+          profileImage: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&h=150&fit=crop&crop=face",
+          bio: "Professional house cleaning with eco-friendly products. Reliable and thorough service.",
+          location: "Seattle, WA",
+          latitude: 47.6062,
+          longitude: -122.3321,
+          phone: "(206) 555-0189",
           isServiceProvider: true,
           isVerified: true,
-          rating: "4.7",
-          reviewCount: 156,
         },
         {
           username: "alex_seller",
@@ -157,193 +139,190 @@ export class DatabaseStorage implements IStorage {
           profileImage: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
           bio: "Tech enthusiast selling quality electronics and gadgets.",
           location: "San Francisco, CA",
-          phone: "(555) 456-7890",
+          latitude: 37.7749,
+          longitude: -122.4194,
+          phone: "(415) 555-0234",
           isServiceProvider: false,
           isVerified: true,
-          rating: "4.6",
-          reviewCount: 43,
-        },
+        }
       ];
 
+      // Insert users
       const insertedUsers = await db.insert(users).values(sampleUsers).returning();
 
-      // Initialize sample services
+      // Sample service categories
+      const sampleServiceCategories = [
+        { name: "Pool Cleaning", icon: "fas fa-swimming-pool", description: "Pool maintenance and cleaning services" },
+        { name: "Pet Care", icon: "fas fa-paw", description: "Dog walking, pet sitting, and grooming" },
+        { name: "House Cleaning", icon: "fas fa-home", description: "Residential cleaning and maintenance" },
+        { name: "Landscaping", icon: "fas fa-leaf", description: "Lawn care and garden maintenance" },
+        { name: "Handyman", icon: "fas fa-tools", description: "General repairs and maintenance" },
+        { name: "Personal Training", icon: "fas fa-dumbbell", description: "Fitness coaching and training" }
+      ];
+
+      await db.insert(serviceCategories).values(sampleServiceCategories);
+
+      // Sample product categories
+      const sampleProductCategories = [
+        { name: "Electronics", description: "Computers, phones, and gadgets" },
+        { name: "Home & Garden", description: "Furniture, appliances, and outdoor items" },
+        { name: "Clothing", description: "Fashion and accessories" },
+        { name: "Sports & Recreation", description: "Exercise equipment and outdoor gear" },
+        { name: "Books & Media", description: "Books, movies, and music" },
+        { name: "Automotive", description: "Car parts and accessories" }
+      ];
+
+      await db.insert(productCategories).values(sampleProductCategories);
+
+      // Sample services with location data
       const sampleServices = [
         {
           userId: insertedUsers[0].id,
           categoryId: 1,
           title: "Professional Pool Cleaning & Maintenance",
-          description: "Complete pool cleaning service including skimming, vacuuming, chemical balancing, and equipment inspection. Weekly, bi-weekly, or monthly service available.",
-          startingPrice: "85.00",
+          description: "Complete pool service including skimming, vacuuming, chemical balancing, and equipment inspection. Weekly or bi-weekly service available.",
+          startingPrice: "75.00",
           location: "Miami, FL",
-          images: ["https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800&h=600&fit=crop"],
-          qualifications: ["Licensed Pool Contractor", "Insured", "10+ Years Experience"],
+          latitude: 25.7617,
+          longitude: -80.1918,
+          images: ["https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=400"],
+          qualifications: ["Licensed Pool Technician", "Insured", "8+ Years Experience"],
           isActive: true,
         },
         {
           userId: insertedUsers[1].id,
           categoryId: 2,
           title: "Reliable Dog Walking & Pet Sitting",
-          description: "Professional dog walking and pet sitting services. I'll treat your furry friends like family! Available for daily walks, overnight sitting, and pet care.",
+          description: "Daily walks, pet sitting, and basic pet care. Flexible scheduling and emergency services available.",
           startingPrice: "25.00",
           location: "Austin, TX",
-          images: ["https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=800&h=600&fit=crop"],
-          qualifications: ["Pet First Aid Certified", "Bonded & Insured", "Background Checked"],
+          latitude: 30.2672,
+          longitude: -97.7431,
+          images: ["https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=400"],
+          qualifications: ["Pet First Aid Certified", "Bonded & Insured", "References Available"],
           isActive: true,
         },
         {
           userId: insertedUsers[2].id,
           categoryId: 3,
           title: "Eco-Friendly House Cleaning",
-          description: "Deep cleaning service using only eco-friendly, non-toxic products. Perfect for families with children and pets. Standard and deep cleaning options available.",
+          description: "Thorough house cleaning using environmentally safe products. Regular or one-time cleaning services.",
           startingPrice: "120.00",
-          location: "Denver, CO",
-          images: ["https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&h=600&fit=crop"],
-          qualifications: ["Green Cleaning Certified", "Bonded & Insured", "5+ Years Experience"],
+          location: "Seattle, WA",
+          latitude: 47.6062,
+          longitude: -122.3321,
+          images: ["https://images.unsplash.com/photo-1558618666-8c1c1a5a1d5c?w=400"],
+          qualifications: ["Green Certified", "Background Checked", "5+ Years Experience"],
           isActive: true,
-        },
+        }
       ];
 
       await db.insert(services).values(sampleServices);
 
-      // Initialize sample products
+      // Sample products with location data
       const sampleProducts = [
         {
           userId: insertedUsers[3].id,
           categoryId: 1,
           title: "MacBook Pro 16-inch (2023)",
-          description: "Excellent condition MacBook Pro with M2 chip, 16GB RAM, 512GB SSD. Perfect for professional work and creative projects. Includes original charger and box.",
-          price: "1899.00",
+          description: "Like-new MacBook Pro with M2 Pro chip, 16GB RAM, 512GB SSD. Original box and charger included.",
+          price: "2200.00",
           condition: "like-new",
-          images: ["https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=600&fit=crop"],
           location: "San Francisco, CA",
+          latitude: 37.7749,
+          longitude: -122.4194,
+          images: ["https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400"],
           isActive: true,
         },
         {
           userId: insertedUsers[3].id,
           categoryId: 1,
           title: "iPhone 14 Pro - Space Black",
-          description: "Mint condition iPhone 14 Pro, 128GB. No scratches, always used with case and screen protector. Includes original packaging and accessories.",
-          price: "849.00",
-          condition: "like-new",
-          images: ["https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=800&h=600&fit=crop"],
+          description: "Excellent condition iPhone 14 Pro 128GB in Space Black. Screen protector applied since day one.",
+          price: "850.00",
+          condition: "used",
           location: "San Francisco, CA",
+          latitude: 37.7749,
+          longitude: -122.4194,
+          images: ["https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400"],
           isActive: true,
-        },
-        {
-          userId: insertedUsers[0].id,
-          categoryId: 2,
-          title: "Vintage Teak Dining Table",
-          description: "Beautiful mid-century modern teak dining table, seats 6-8 people. Some minor wear consistent with age, but very sturdy and functional.",
-          price: "450.00",
-          condition: "used",
-          images: ["https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop"],
-          location: "Miami, FL",
-          isActive: true,
-        },
-        {
-          userId: insertedUsers[1].id,
-          categoryId: 4,
-          title: "Professional Tennis Racket Set",
-          description: "Wilson Pro Staff racket set with carrying case, extra strings, and grip tape. Great for intermediate to advanced players.",
-          price: "180.00",
-          condition: "used",
-          images: ["https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?w=800&h=600&fit=crop"],
-          location: "Austin, TX",
-          isActive: true,
-        },
+        }
       ];
 
       await db.insert(products).values(sampleProducts);
 
-      // Initialize sample reviews
-      const sampleReviews = [
-        {
-          fromUserId: insertedUsers[3].id,
-          toUserId: insertedUsers[0].id,
-          serviceId: 1,
-          productId: null,
-          rating: 5,
-          comment: "Mike did an amazing job cleaning our pool! Very professional and thorough. Highly recommend!",
-        },
-        {
-          fromUserId: insertedUsers[0].id,
-          toUserId: insertedUsers[1].id,
-          serviceId: 2,
-          productId: null,
-          rating: 5,
-          comment: "Sarah is fantastic with our dog Max. He's always excited to see her and comes back happy and tired.",
-        },
-        {
-          fromUserId: insertedUsers[1].id,
-          toUserId: insertedUsers[2].id,
-          serviceId: 3,
-          productId: null,
-          rating: 4,
-          comment: "Great cleaning service! House was spotless and smelled amazing. Will definitely book again.",
-        },
-        {
-          fromUserId: insertedUsers[2].id,
-          toUserId: insertedUsers[3].id,
-          serviceId: null,
-          productId: 1,
-          rating: 5,
-          comment: "MacBook was exactly as described. Fast shipping and great communication. Thanks Alex!",
-        },
-      ];
-
-      await db.insert(reviews).values(sampleReviews);
-
-      console.log("Database initialized with sample data");
+      console.log("Sample data initialized successfully");
     } catch (error) {
-      console.error("Error initializing database:", error);
+      console.error("Failed to initialize sample data:", error);
     }
+  }
+
+  // Helper function to calculate distance using SQL
+  private getDistanceSQL(lat: number, lon: number) {
+    return sql`(
+      6371 * acos(
+        cos(radians(${lat})) 
+        * cos(radians(latitude)) 
+        * cos(radians(longitude) - radians(${lon})) 
+        + sin(radians(${lat})) 
+        * sin(radians(latitude))
+      )
+    )`;
   }
 
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user || undefined;
+    return user;
   }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user || undefined;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values({
-      ...insertUser,
-      rating: "0",
-      reviewCount: 0,
-      joinedAt: new Date(),
-    }).returning();
     return user;
   }
 
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+
   async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
-    const [user] = await db.update(users).set(updates).where(eq(users.id, id)).returning();
-    return user || undefined;
+    const [updatedUser] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, id))
+      .returning();
+    return updatedUser;
+  }
+
+  async updateUserLocation(userId: number, latitude: number, longitude: number, location?: string): Promise<User | undefined> {
+    const updates: Partial<User> = { latitude, longitude };
+    if (location) {
+      updates.location = location;
+    }
+    return this.updateUser(userId, updates);
   }
 
   async getServiceCategories(): Promise<ServiceCategory[]> {
-    return await db.select().from(serviceCategories).orderBy(serviceCategories.name);
+    return db.select().from(serviceCategories);
   }
 
   async createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory> {
-    const [serviceCategory] = await db.insert(serviceCategories).values(category).returning();
-    return serviceCategory;
+    const [newCategory] = await db.insert(serviceCategories).values(category).returning();
+    return newCategory;
   }
 
   async getServices(filters?: { categoryId?: number; location?: string; search?: string }): Promise<ServiceWithDetails[]> {
     let query = db
       .select({
         id: services.id,
+        userId: services.userId,
+        categoryId: services.categoryId,
         title: services.title,
         description: services.description,
-        location: services.location,
-        categoryId: services.categoryId,
-        userId: services.userId,
         startingPrice: services.startingPrice,
+        location: services.location,
+        latitude: services.latitude,
+        longitude: services.longitude,
         images: services.images,
         qualifications: services.qualifications,
         isActive: services.isActive,
@@ -352,11 +331,14 @@ export class DatabaseStorage implements IStorage {
           id: users.id,
           username: users.username,
           email: users.email,
+          password: users.password,
           firstName: users.firstName,
           lastName: users.lastName,
           profileImage: users.profileImage,
           bio: users.bio,
           location: users.location,
+          latitude: users.latitude,
+          longitude: users.longitude,
           phone: users.phone,
           isServiceProvider: users.isServiceProvider,
           isVerified: users.isVerified,
@@ -367,50 +349,125 @@ export class DatabaseStorage implements IStorage {
         category: {
           id: serviceCategories.id,
           name: serviceCategories.name,
-          description: serviceCategories.description,
           icon: serviceCategories.icon,
+          description: serviceCategories.description,
         },
-        avgRating: sql<number>`COALESCE(AVG(CAST(${reviews.rating} AS FLOAT)), 0)`.as('avgRating'),
-        reviewCount: sql<number>`COUNT(${reviews.id})`.as('reviewCount'),
+        reviewCount: sql<number>`COALESCE(COUNT(${reviews.id}), 0)`,
+        avgRating: sql<number>`COALESCE(AVG(${reviews.rating}), 0)`,
       })
       .from(services)
       .leftJoin(users, eq(services.userId, users.id))
       .leftJoin(serviceCategories, eq(services.categoryId, serviceCategories.id))
-      .leftJoin(reviews, and(eq(reviews.toUserId, users.id), eq(reviews.serviceId, services.id)))
-      .where(eq(services.isActive, true))
+      .leftJoin(reviews, eq(services.id, reviews.serviceId))
       .groupBy(services.id, users.id, serviceCategories.id);
 
     if (filters?.categoryId) {
       query = query.where(eq(services.categoryId, filters.categoryId));
     }
-    
+
     if (filters?.location) {
       query = query.where(ilike(services.location, `%${filters.location}%`));
     }
-    
+
     if (filters?.search) {
-      query = query.where(ilike(services.title, `%${filters.search}%`));
+      query = query.where(
+        sql`${services.title} ILIKE ${`%${filters.search}%`} OR ${services.description} ILIKE ${`%${filters.search}%`}`
+      );
     }
 
-    const results = await query;
+    return query.orderBy(desc(services.createdAt));
+  }
+
+  async getNearbyServices(
+    latitude: number,
+    longitude: number,
+    radiusKm: number,
+    filters?: { categoryId?: number; search?: string }
+  ): Promise<ServiceWithDetails[]> {
+    const distanceSQL = this.getDistanceSQL(latitude, longitude);
     
-    return results.map(row => ({
-      ...row,
-      avgRating: Number(row.avgRating) || 0,
-      reviewCount: Number(row.reviewCount) || 0,
-    })) as ServiceWithDetails[];
+    let query = db
+      .select({
+        id: services.id,
+        userId: services.userId,
+        categoryId: services.categoryId,
+        title: services.title,
+        description: services.description,
+        startingPrice: services.startingPrice,
+        location: services.location,
+        latitude: services.latitude,
+        longitude: services.longitude,
+        images: services.images,
+        qualifications: services.qualifications,
+        isActive: services.isActive,
+        createdAt: services.createdAt,
+        user: {
+          id: users.id,
+          username: users.username,
+          email: users.email,
+          password: users.password,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImage: users.profileImage,
+          bio: users.bio,
+          location: users.location,
+          latitude: users.latitude,
+          longitude: users.longitude,
+          phone: users.phone,
+          isServiceProvider: users.isServiceProvider,
+          isVerified: users.isVerified,
+          rating: users.rating,
+          reviewCount: users.reviewCount,
+          joinedAt: users.joinedAt,
+        },
+        category: {
+          id: serviceCategories.id,
+          name: serviceCategories.name,
+          icon: serviceCategories.icon,
+          description: serviceCategories.description,
+        },
+        reviewCount: sql<number>`COALESCE(COUNT(${reviews.id}), 0)`,
+        avgRating: sql<number>`COALESCE(AVG(${reviews.rating}), 0)`,
+        distance: distanceSQL,
+      })
+      .from(services)
+      .leftJoin(users, eq(services.userId, users.id))
+      .leftJoin(serviceCategories, eq(services.categoryId, serviceCategories.id))
+      .leftJoin(reviews, eq(services.id, reviews.serviceId))
+      .where(
+        and(
+          isNotNull(services.latitude),
+          isNotNull(services.longitude),
+          sql`${distanceSQL} <= ${radiusKm}`
+        )
+      )
+      .groupBy(services.id, users.id, serviceCategories.id);
+
+    if (filters?.categoryId) {
+      query = query.where(eq(services.categoryId, filters.categoryId));
+    }
+
+    if (filters?.search) {
+      query = query.where(
+        sql`${services.title} ILIKE ${`%${filters.search}%`} OR ${services.description} ILIKE ${`%${filters.search}%`}`
+      );
+    }
+
+    return query.orderBy(sql`distance ASC`);
   }
 
   async getService(id: number): Promise<ServiceWithDetails | undefined> {
     const result = await db
       .select({
         id: services.id,
+        userId: services.userId,
+        categoryId: services.categoryId,
         title: services.title,
         description: services.description,
-        location: services.location,
-        categoryId: services.categoryId,
-        userId: services.userId,
         startingPrice: services.startingPrice,
+        location: services.location,
+        latitude: services.latitude,
+        longitude: services.longitude,
         images: services.images,
         qualifications: services.qualifications,
         isActive: services.isActive,
@@ -419,11 +476,14 @@ export class DatabaseStorage implements IStorage {
           id: users.id,
           username: users.username,
           email: users.email,
+          password: users.password,
           firstName: users.firstName,
           lastName: users.lastName,
           profileImage: users.profileImage,
           bio: users.bio,
           location: users.location,
+          latitude: users.latitude,
+          longitude: users.longitude,
           phone: users.phone,
           isServiceProvider: users.isServiceProvider,
           isVerified: users.isVerified,
@@ -434,79 +494,77 @@ export class DatabaseStorage implements IStorage {
         category: {
           id: serviceCategories.id,
           name: serviceCategories.name,
-          description: serviceCategories.description,
           icon: serviceCategories.icon,
+          description: serviceCategories.description,
         },
-        avgRating: sql<number>`COALESCE(AVG(CAST(${reviews.rating} AS FLOAT)), 0)`.as('avgRating'),
-        reviewCount: sql<number>`COUNT(${reviews.id})`.as('reviewCount'),
+        reviewCount: sql<number>`COALESCE(COUNT(${reviews.id}), 0)`,
+        avgRating: sql<number>`COALESCE(AVG(${reviews.rating}), 0)`,
       })
       .from(services)
       .leftJoin(users, eq(services.userId, users.id))
       .leftJoin(serviceCategories, eq(services.categoryId, serviceCategories.id))
-      .leftJoin(reviews, and(eq(reviews.toUserId, users.id), eq(reviews.serviceId, services.id)))
+      .leftJoin(reviews, eq(services.id, reviews.serviceId))
       .where(eq(services.id, id))
-      .groupBy(services.id, users.id, serviceCategories.id)
-      .limit(1);
+      .groupBy(services.id, users.id, serviceCategories.id);
 
-    if (result.length === 0) return undefined;
-
-    const row = result[0];
-    return {
-      ...row,
-      avgRating: Number(row.avgRating) || 0,
-      reviewCount: Number(row.reviewCount) || 0,
-    } as ServiceWithDetails;
+    return result[0];
   }
 
   async getServicesByUser(userId: number): Promise<Service[]> {
-    return await db.select().from(services).where(eq(services.userId, userId));
+    return db.select().from(services).where(eq(services.userId, userId));
   }
 
-  async createService(insertService: InsertService): Promise<Service> {
-    const [service] = await db.insert(services).values({
-      ...insertService,
-      createdAt: new Date(),
-    }).returning();
-    return service;
+  async createService(service: InsertService): Promise<Service> {
+    const [newService] = await db.insert(services).values(service).returning();
+    return newService;
   }
 
   async updateService(id: number, updates: Partial<Service>): Promise<Service | undefined> {
-    const [service] = await db.update(services).set(updates).where(eq(services.id, id)).returning();
-    return service || undefined;
+    const [updatedService] = await db
+      .update(services)
+      .set(updates)
+      .where(eq(services.id, id))
+      .returning();
+    return updatedService;
   }
 
   async getProductCategories(): Promise<ProductCategory[]> {
-    return await db.select().from(productCategories).orderBy(productCategories.name);
+    return db.select().from(productCategories);
   }
 
   async createProductCategory(category: InsertProductCategory): Promise<ProductCategory> {
-    const [productCategory] = await db.insert(productCategories).values(category).returning();
-    return productCategory;
+    const [newCategory] = await db.insert(productCategories).values(category).returning();
+    return newCategory;
   }
 
   async getProducts(filters?: { categoryId?: number; condition?: string; search?: string }): Promise<ProductWithDetails[]> {
     let query = db
       .select({
         id: products.id,
+        userId: products.userId,
+        categoryId: products.categoryId,
         title: products.title,
         description: products.description,
-        location: products.location,
-        categoryId: products.categoryId,
-        userId: products.userId,
+        price: products.price,
+        condition: products.condition,
         images: products.images,
+        location: products.location,
+        latitude: products.latitude,
+        longitude: products.longitude,
         isActive: products.isActive,
         createdAt: products.createdAt,
-        condition: products.condition,
-        price: products.price,
         user: {
           id: users.id,
           username: users.username,
           email: users.email,
+          password: users.password,
           firstName: users.firstName,
           lastName: users.lastName,
           profileImage: users.profileImage,
           bio: users.bio,
           location: users.location,
+          latitude: users.latitude,
+          longitude: users.longitude,
           phone: users.phone,
           isServiceProvider: users.isServiceProvider,
           isVerified: users.isVerified,
@@ -522,47 +580,156 @@ export class DatabaseStorage implements IStorage {
       })
       .from(products)
       .leftJoin(users, eq(products.userId, users.id))
-      .leftJoin(productCategories, eq(products.categoryId, productCategories.id))
-      .where(eq(products.isActive, true));
+      .leftJoin(productCategories, eq(products.categoryId, productCategories.id));
 
     if (filters?.categoryId) {
       query = query.where(eq(products.categoryId, filters.categoryId));
     }
-    
+
     if (filters?.condition) {
       query = query.where(eq(products.condition, filters.condition));
     }
-    
+
     if (filters?.search) {
-      query = query.where(ilike(products.title, `%${filters.search}%`));
+      query = query.where(
+        sql`${products.title} ILIKE ${`%${filters.search}%`} OR ${products.description} ILIKE ${`%${filters.search}%`}`
+      );
     }
 
-    return await query as ProductWithDetails[];
+    return query.orderBy(desc(products.createdAt));
+  }
+
+  async getNearbyProducts(
+    latitude: number,
+    longitude: number,
+    radiusKm: number,
+    filters?: { categoryId?: number; condition?: string; search?: string }
+  ): Promise<ProductWithDetails[]> {
+    const distanceSQL = this.getDistanceSQL(latitude, longitude);
+    
+    let query = db
+      .select({
+        id: products.id,
+        userId: products.userId,
+        categoryId: products.categoryId,
+        title: products.title,
+        description: products.description,
+        price: products.price,
+        condition: products.condition,
+        images: products.images,
+        location: products.location,
+        latitude: products.latitude,
+        longitude: products.longitude,
+        isActive: products.isActive,
+        createdAt: products.createdAt,
+        user: {
+          id: users.id,
+          username: users.username,
+          email: users.email,
+          password: users.password,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImage: users.profileImage,
+          bio: users.bio,
+          location: users.location,
+          latitude: users.latitude,
+          longitude: users.longitude,
+          phone: users.phone,
+          isServiceProvider: users.isServiceProvider,
+          isVerified: users.isVerified,
+          rating: users.rating,
+          reviewCount: users.reviewCount,
+          joinedAt: users.joinedAt,
+        },
+        category: {
+          id: productCategories.id,
+          name: productCategories.name,
+          description: productCategories.description,
+        },
+        distance: distanceSQL,
+      })
+      .from(products)
+      .leftJoin(users, eq(products.userId, users.id))
+      .leftJoin(productCategories, eq(products.categoryId, productCategories.id))
+      .where(
+        and(
+          isNotNull(products.latitude),
+          isNotNull(products.longitude),
+          sql`${distanceSQL} <= ${radiusKm}`
+        )
+      );
+
+    if (filters?.categoryId) {
+      query = query.where(eq(products.categoryId, filters.categoryId));
+    }
+
+    if (filters?.condition) {
+      query = query.where(eq(products.condition, filters.condition));
+    }
+
+    if (filters?.search) {
+      query = query.where(
+        sql`${products.title} ILIKE ${`%${filters.search}%`} OR ${products.description} ILIKE ${`%${filters.search}%`}`
+      );
+    }
+
+    return query.orderBy(sql`distance ASC`);
+  }
+
+  async getNearbyUsers(
+    latitude: number,
+    longitude: number,
+    radiusKm: number,
+    isServiceProvider?: boolean
+  ): Promise<User[]> {
+    const distanceSQL = this.getDistanceSQL(latitude, longitude);
+    
+    let query = db
+      .select()
+      .from(users)
+      .where(
+        and(
+          isNotNull(users.latitude),
+          isNotNull(users.longitude),
+          sql`${distanceSQL} <= ${radiusKm}`
+        )
+      );
+
+    if (isServiceProvider !== undefined) {
+      query = query.where(eq(users.isServiceProvider, isServiceProvider));
+    }
+
+    return query.orderBy(sql`${distanceSQL} ASC`);
   }
 
   async getProduct(id: number): Promise<ProductWithDetails | undefined> {
     const result = await db
       .select({
         id: products.id,
+        userId: products.userId,
+        categoryId: products.categoryId,
         title: products.title,
         description: products.description,
-        location: products.location,
-        categoryId: products.categoryId,
-        userId: products.userId,
+        price: products.price,
+        condition: products.condition,
         images: products.images,
+        location: products.location,
+        latitude: products.latitude,
+        longitude: products.longitude,
         isActive: products.isActive,
         createdAt: products.createdAt,
-        condition: products.condition,
-        price: products.price,
         user: {
           id: users.id,
           username: users.username,
           email: users.email,
+          password: users.password,
           firstName: users.firstName,
           lastName: users.lastName,
           profileImage: users.profileImage,
           bio: users.bio,
           location: users.location,
+          latitude: users.latitude,
+          longitude: users.longitude,
           phone: users.phone,
           isServiceProvider: users.isServiceProvider,
           isVerified: users.isVerified,
@@ -579,506 +746,85 @@ export class DatabaseStorage implements IStorage {
       .from(products)
       .leftJoin(users, eq(products.userId, users.id))
       .leftJoin(productCategories, eq(products.categoryId, productCategories.id))
-      .where(eq(products.id, id))
-      .limit(1);
+      .where(eq(products.id, id));
 
-    return result[0] as ProductWithDetails || undefined;
+    return result[0];
   }
 
   async getProductsByUser(userId: number): Promise<Product[]> {
-    return await db.select().from(products).where(eq(products.userId, userId));
+    return db.select().from(products).where(eq(products.userId, userId));
   }
 
-  async createProduct(insertProduct: InsertProduct): Promise<Product> {
-    const [product] = await db.insert(products).values({
-      ...insertProduct,
-      createdAt: new Date(),
-    }).returning();
-    return product;
+  async createProduct(product: InsertProduct): Promise<Product> {
+    const [newProduct] = await db.insert(products).values(product).returning();
+    return newProduct;
   }
 
   async updateProduct(id: number, updates: Partial<Product>): Promise<Product | undefined> {
-    const [product] = await db.update(products).set(updates).where(eq(products.id, id)).returning();
-    return product || undefined;
+    const [updatedProduct] = await db
+      .update(products)
+      .set(updates)
+      .where(eq(products.id, id))
+      .returning();
+    return updatedProduct;
   }
 
   async getReviewsForUser(userId: number): Promise<Review[]> {
-    return await db.select().from(reviews).where(eq(reviews.toUserId, userId)).orderBy(desc(reviews.createdAt));
+    return db.select().from(reviews).where(eq(reviews.toUserId, userId));
   }
 
   async getReviewsForService(serviceId: number): Promise<Review[]> {
-    return await db.select().from(reviews).where(eq(reviews.serviceId, serviceId)).orderBy(desc(reviews.createdAt));
+    return db.select().from(reviews).where(eq(reviews.serviceId, serviceId));
   }
 
   async getReviewsForProduct(productId: number): Promise<Review[]> {
-    return await db.select().from(reviews).where(eq(reviews.productId, productId)).orderBy(desc(reviews.createdAt));
+    return db.select().from(reviews).where(eq(reviews.productId, productId));
   }
 
-  async createReview(insertReview: InsertReview): Promise<Review> {
-    const [review] = await db.insert(reviews).values({
-      ...insertReview,
-      createdAt: new Date(),
-    }).returning();
+  async createReview(review: InsertReview): Promise<Review> {
+    const [newReview] = await db.insert(reviews).values(review).returning();
     
-    // Update user rating
-    await this.updateUserRating(insertReview.toUserId);
+    // Update user's average rating
+    await this.updateUserRating(review.toUserId);
     
-    return review;
+    return newReview;
   }
 
   private async updateUserRating(userId: number): Promise<void> {
-    const reviewStats = await db
+    const result = await db
       .select({
-        avgRating: sql<string>`AVG(CAST(${reviews.rating} AS FLOAT))`.as('avgRating'),
-        count: sql<number>`COUNT(*)`.as('count'),
+        avgRating: sql<number>`AVG(${reviews.rating})`,
+        reviewCount: sql<number>`COUNT(${reviews.id})`,
       })
       .from(reviews)
       .where(eq(reviews.toUserId, userId));
 
-    if (reviewStats.length > 0 && reviewStats[0].count > 0) {
+    if (result[0]) {
       await db
         .update(users)
         .set({
-          rating: Number(reviewStats[0].avgRating).toFixed(1),
-          reviewCount: reviewStats[0].count,
+          rating: result[0].avgRating.toString(),
+          reviewCount: result[0].reviewCount,
         })
         .where(eq(users.id, userId));
     }
   }
 
   async getUserWithStats(id: number): Promise<UserWithStats | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
-    if (!user) return undefined;
-
-    const serviceCount = await db.select({ count: sql<number>`COUNT(*)` }).from(services).where(eq(services.userId, id));
-    const productCount = await db.select({ count: sql<number>`COUNT(*)` }).from(products).where(eq(products.userId, id));
-
-    return {
-      ...user,
-      serviceCount: serviceCount[0]?.count || 0,
-      productCount: productCount[0]?.count || 0,
-    } as UserWithStats;
-  }
-}
-
-// Use MemStorage for reliable demo functionality
-export class MemStorage implements IStorage {
-  private users: User[] = [];
-  private services: Service[] = [];
-  private products: Product[] = [];
-  private reviews: Review[] = [];
-  private serviceCategories: ServiceCategory[] = [];
-  private productCategories: ProductCategory[] = [];
-  
-  constructor() {
-    this.initializeData();
-  }
-
-  private initializeData() {
-    // Initialize service categories
-    this.serviceCategories = [
-      { id: 1, name: "Pool Cleaning", icon: "fas fa-swimmer", description: "Professional pool maintenance and cleaning services" },
-      { id: 2, name: "Dog Walking", icon: "fas fa-dog", description: "Reliable pet care and exercise services" },
-      { id: 3, name: "House Cleaning", icon: "fas fa-home", description: "Residential cleaning and maintenance" },
-      { id: 4, name: "Landscaping", icon: "fas fa-leaf", description: "Garden design, lawn care, and maintenance" },
-      { id: 5, name: "Handyman", icon: "fas fa-tools", description: "General repairs and home improvement" },
-      { id: 6, name: "Car Detailing", icon: "fas fa-car", description: "Professional automotive cleaning and detailing" },
-    ];
-
-    // Initialize product categories
-    this.productCategories = [
-      { id: 1, name: "Electronics", description: "Computers, phones, gadgets, and electronic devices" },
-      { id: 2, name: "Home & Garden", description: "Furniture, appliances, and home improvement items" },
-      { id: 3, name: "Sports & Recreation", description: "Exercise equipment, outdoor gear, and sporting goods" },
-      { id: 4, name: "Fashion & Beauty", description: "Clothing, accessories, and personal care items" },
-      { id: 5, name: "Books & Media", description: "Books, movies, music, and educational materials" },
-      { id: 6, name: "Automotive", description: "Car parts, accessories, and automotive tools" },
-    ];
-
-    // Initialize users
-    this.users = [
-      {
-        id: 1,
-        username: "mike_pools",
-        email: "mike@poolcare.com",
-        password: "hashedpassword1",
-        firstName: "Mike",
-        lastName: "Johnson",
-        profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
-        bio: "Professional pool technician with 8+ years of experience. Certified in pool chemistry and equipment maintenance.",
-        location: "Miami, FL",
-        phone: "(305) 555-0123",
-        isServiceProvider: true,
-        isVerified: true,
-        rating: "4.8",
-        reviewCount: 47,
-        joinedAt: new Date("2023-01-15"),
-      },
-      {
-        id: 2,
-        username: "sarah_walker",
-        email: "sarah@dogwalk.com",
-        password: "hashedpassword2",
-        firstName: "Sarah",
-        lastName: "Wilson",
-        profileImage: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
-        bio: "Loving dog walker and pet sitter. Bonded and insured with flexible scheduling options.",
-        location: "Austin, TX",
-        phone: "(512) 555-0124",
-        isServiceProvider: true,
-        isVerified: true,
-        rating: "4.9",
-        reviewCount: 32,
-        joinedAt: new Date("2023-02-20"),
-      },
-      {
-        id: 3,
-        username: "emma_clean",
-        email: "emma@cleanhouse.com",
-        password: "hashedpassword3",
-        firstName: "Emma",
-        lastName: "Davis",
-        profileImage: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
-        bio: "Eco-friendly house cleaning specialist. Using only non-toxic, environmentally safe products.",
-        location: "Seattle, WA",
-        phone: "(206) 555-0125",
-        isServiceProvider: true,
-        isVerified: true,
-        rating: "4.7",
-        reviewCount: 28,
-        joinedAt: new Date("2023-03-10"),
-      },
-      {
-        id: 4,
-        username: "alex_seller",
-        email: "alex@marketplace.com",
-        password: "hashedpassword4",
-        firstName: "Alex",
-        lastName: "Chen",
-        profileImage: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
-        bio: "Tech enthusiast selling quality electronics and gadgets. All items tested and verified.",
-        location: "San Francisco, CA",
-        phone: "(415) 555-0126",
-        isServiceProvider: false,
-        isVerified: true,
-        rating: "4.6",
-        reviewCount: 15,
-        joinedAt: new Date("2023-04-05"),
-      },
-    ];
-
-    // Initialize services
-    this.services = [
-      {
-        id: 1,
-        title: "Professional Pool Cleaning & Maintenance",
-        description: "Complete pool cleaning service including skimming, vacuuming, chemical balancing, and equipment inspection. Weekly, bi-weekly, or monthly service options available.",
-        location: "Miami, FL",
-        categoryId: 1,
-        userId: 1,
-        startingPrice: "75.00",
-        images: ["https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=800&h=400&fit=crop"],
-        qualifications: ["Certified Pool Operator", "8+ Years Experience", "Licensed & Insured"],
-        isActive: true,
-        createdAt: new Date("2023-05-01"),
-      },
-      {
-        id: 2,
-        title: "Daily Dog Walking & Pet Care",
-        description: "Reliable dog walking services with flexible scheduling. Perfect for busy professionals who want the best care for their furry friends.",
-        location: "Austin, TX",
-        categoryId: 2,
-        userId: 2,
-        startingPrice: "25.00",
-        images: ["https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=800&h=400&fit=crop"],
-        qualifications: ["Pet First Aid Certified", "Bonded & Insured", "5+ Years Experience"],
-        isActive: true,
-        createdAt: new Date("2023-05-15"),
-      },
-      {
-        id: 3,
-        title: "Eco-Friendly House Cleaning",
-        description: "Deep cleaning services using only environmentally safe, non-toxic products. Perfect for families with children and pets.",
-        location: "Seattle, WA",
-        categoryId: 3,
-        userId: 3,
-        startingPrice: "120.00",
-        images: ["https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=800&h=400&fit=crop"],
-        qualifications: ["Green Cleaning Certified", "Background Checked", "Eco-Friendly Products"],
-        isActive: true,
-        createdAt: new Date("2023-06-01"),
-      },
-    ];
-
-    // Initialize products
-    this.products = [
-      {
-        id: 1,
-        title: "MacBook Pro 16-inch (2023)",
-        description: "Excellent condition MacBook Pro with M2 Max chip, 32GB RAM, 1TB SSD. Perfect for professionals and creators. Includes original charger and box.",
-        location: "San Francisco, CA",
-        categoryId: 1,
-        userId: 4,
-        condition: "like-new",
-        price: "2299.00",
-        images: ["https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=600&fit=crop"],
-        isActive: true,
-        createdAt: new Date("2023-06-15"),
-      },
-      {
-        id: 2,
-        title: "Vintage Leather Sofa",
-        description: "Beautiful brown leather sofa in excellent condition. Classic design that fits any living room. Minor wear consistent with age.",
-        location: "Austin, TX",
-        categoryId: 2,
-        userId: 2,
-        condition: "used",
-        price: "450.00",
-        images: ["https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop"],
-        isActive: true,
-        createdAt: new Date("2023-07-01"),
-      },
-    ];
-  }
-
-  // User methods
-  async getUser(id: number): Promise<User | undefined> {
-    return this.users.find(u => u.id === id);
-  }
-
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    return this.users.find(u => u.email === email);
-  }
-
-  async createUser(user: InsertUser): Promise<User> {
-    const newUser: User = {
-      ...user,
-      id: this.users.length + 1,
-      joinedAt: new Date(),
-      rating: "0.0",
-      reviewCount: 0,
-    };
-    this.users.push(newUser);
-    return newUser;
-  }
-
-  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
-    const index = this.users.findIndex(u => u.id === id);
-    if (index === -1) return undefined;
-    this.users[index] = { ...this.users[index], ...updates };
-    return this.users[index];
-  }
-
-  async getUserWithStats(id: number): Promise<UserWithStats | undefined> {
     const user = await this.getUser(id);
     if (!user) return undefined;
-    
-    const serviceCount = this.services.filter(s => s.userId === id).length;
-    const productCount = this.products.filter(p => p.userId === id).length;
-    
+
+    const userServices = await this.getServicesByUser(id);
+    const userProducts = await this.getProductsByUser(id);
+
     return {
       ...user,
-      serviceCount,
-      productCount,
-    } as UserWithStats;
-  }
-
-  // Service category methods
-  async getServiceCategories(): Promise<ServiceCategory[]> {
-    return this.serviceCategories;
-  }
-
-  async createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory> {
-    const newCategory: ServiceCategory = {
-      ...category,
-      id: this.serviceCategories.length + 1,
+      services: userServices,
+      products: userProducts,
+      totalServices: userServices.length,
+      totalProducts: userProducts.length,
     };
-    this.serviceCategories.push(newCategory);
-    return newCategory;
-  }
-
-  // Service methods
-  async getServices(filters?: { categoryId?: number; location?: string; search?: string }): Promise<ServiceWithDetails[]> {
-    let filteredServices = this.services.filter(s => s.isActive);
-    
-    if (filters?.categoryId) {
-      filteredServices = filteredServices.filter(s => s.categoryId === filters.categoryId);
-    }
-    
-    if (filters?.location) {
-      filteredServices = filteredServices.filter(s => 
-        s.location.toLowerCase().includes(filters.location!.toLowerCase())
-      );
-    }
-    
-    if (filters?.search) {
-      filteredServices = filteredServices.filter(s => 
-        s.title.toLowerCase().includes(filters.search!.toLowerCase()) ||
-        s.description.toLowerCase().includes(filters.search!.toLowerCase())
-      );
-    }
-
-    return filteredServices.map(service => {
-      const user = this.users.find(u => u.id === service.userId)!;
-      const category = this.serviceCategories.find(c => c.id === service.categoryId)!;
-      const serviceReviews = this.reviews.filter(r => r.serviceId === service.id);
-      const avgRating = serviceReviews.length > 0 
-        ? serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length 
-        : 0;
-
-      return {
-        ...service,
-        user,
-        category,
-        avgRating,
-        reviewCount: serviceReviews.length,
-      };
-    });
-  }
-
-  async getService(id: number): Promise<ServiceWithDetails | undefined> {
-    const service = this.services.find(s => s.id === id);
-    if (!service) return undefined;
-
-    const user = this.users.find(u => u.id === service.userId)!;
-    const category = this.serviceCategories.find(c => c.id === service.categoryId)!;
-    const serviceReviews = this.reviews.filter(r => r.serviceId === service.id);
-    const avgRating = serviceReviews.length > 0 
-      ? serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length 
-      : 0;
-
-    return {
-      ...service,
-      user,
-      category,
-      avgRating,
-      reviewCount: serviceReviews.length,
-    };
-  }
-
-  async getServicesByUser(userId: number): Promise<Service[]> {
-    return this.services.filter(s => s.userId === userId);
-  }
-
-  async createService(service: InsertService): Promise<Service> {
-    const newService: Service = {
-      ...service,
-      id: this.services.length + 1,
-      createdAt: new Date(),
-    };
-    this.services.push(newService);
-    return newService;
-  }
-
-  async updateService(id: number, updates: Partial<Service>): Promise<Service | undefined> {
-    const index = this.services.findIndex(s => s.id === id);
-    if (index === -1) return undefined;
-    this.services[index] = { ...this.services[index], ...updates };
-    return this.services[index];
-  }
-
-  // Product category methods
-  async getProductCategories(): Promise<ProductCategory[]> {
-    return this.productCategories;
-  }
-
-  async createProductCategory(category: InsertProductCategory): Promise<ProductCategory> {
-    const newCategory: ProductCategory = {
-      ...category,
-      id: this.productCategories.length + 1,
-    };
-    this.productCategories.push(newCategory);
-    return newCategory;
-  }
-
-  // Product methods
-  async getProducts(filters?: { categoryId?: number; condition?: string; search?: string }): Promise<ProductWithDetails[]> {
-    let filteredProducts = this.products.filter(p => p.isActive);
-    
-    if (filters?.categoryId) {
-      filteredProducts = filteredProducts.filter(p => p.categoryId === filters.categoryId);
-    }
-    
-    if (filters?.condition) {
-      filteredProducts = filteredProducts.filter(p => p.condition === filters.condition);
-    }
-    
-    if (filters?.search) {
-      filteredProducts = filteredProducts.filter(p => 
-        p.title.toLowerCase().includes(filters.search!.toLowerCase()) ||
-        p.description.toLowerCase().includes(filters.search!.toLowerCase())
-      );
-    }
-
-    return filteredProducts.map(product => {
-      const user = this.users.find(u => u.id === product.userId)!;
-      const category = this.productCategories.find(c => c.id === product.categoryId)!;
-
-      return {
-        ...product,
-        user,
-        category,
-      };
-    });
-  }
-
-  async getProduct(id: number): Promise<ProductWithDetails | undefined> {
-    const product = this.products.find(p => p.id === id);
-    if (!product) return undefined;
-
-    const user = this.users.find(u => u.id === product.userId)!;
-    const category = this.productCategories.find(c => c.id === product.categoryId)!;
-
-    return {
-      ...product,
-      user,
-      category,
-    };
-  }
-
-  async getProductsByUser(userId: number): Promise<Product[]> {
-    return this.products.filter(p => p.userId === userId);
-  }
-
-  async createProduct(product: InsertProduct): Promise<Product> {
-    const newProduct: Product = {
-      ...product,
-      id: this.products.length + 1,
-      createdAt: new Date(),
-    };
-    this.products.push(newProduct);
-    return newProduct;
-  }
-
-  async updateProduct(id: number, updates: Partial<Product>): Promise<Product | undefined> {
-    const index = this.products.findIndex(p => p.id === id);
-    if (index === -1) return undefined;
-    this.products[index] = { ...this.products[index], ...updates };
-    return this.products[index];
-  }
-
-  // Review methods
-  async getReviewsForUser(userId: number): Promise<Review[]> {
-    return this.reviews.filter(r => r.toUserId === userId);
-  }
-
-  async getReviewsForService(serviceId: number): Promise<Review[]> {
-    return this.reviews.filter(r => r.serviceId === serviceId);
-  }
-
-  async getReviewsForProduct(productId: number): Promise<Review[]> {
-    return this.reviews.filter(r => r.productId === productId);
-  }
-
-  async createReview(review: InsertReview): Promise<Review> {
-    const newReview: Review = {
-      ...review,
-      id: this.reviews.length + 1,
-      createdAt: new Date(),
-    };
-    this.reviews.push(newReview);
-    return newReview;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

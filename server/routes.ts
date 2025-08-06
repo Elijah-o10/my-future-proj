@@ -200,6 +200,122 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Location-based API routes
+  app.get("/api/services/nearby", async (req, res) => {
+    try {
+      const { latitude, longitude, radius = 50, categoryId, search } = req.query;
+      
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+      
+      const lat = parseFloat(latitude as string);
+      const lon = parseFloat(longitude as string);
+      const radiusKm = parseFloat(radius as string);
+      
+      if (isNaN(lat) || isNaN(lon) || isNaN(radiusKm)) {
+        return res.status(400).json({ message: "Invalid coordinates or radius" });
+      }
+      
+      const filters = {
+        categoryId: categoryId ? parseInt(categoryId as string) : undefined,
+        search: search as string,
+      };
+      
+      const services = await storage.getNearbyServices(lat, lon, radiusKm, filters);
+      res.json(services);
+    } catch (error) {
+      console.error("Error getting nearby services:", error);
+      res.status(500).json({ message: "Failed to get nearby services" });
+    }
+  });
+
+  app.get("/api/products/nearby", async (req, res) => {
+    try {
+      const { latitude, longitude, radius = 50, categoryId, condition, search } = req.query;
+      
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+      
+      const lat = parseFloat(latitude as string);
+      const lon = parseFloat(longitude as string);
+      const radiusKm = parseFloat(radius as string);
+      
+      if (isNaN(lat) || isNaN(lon) || isNaN(radiusKm)) {
+        return res.status(400).json({ message: "Invalid coordinates or radius" });
+      }
+      
+      const filters = {
+        categoryId: categoryId ? parseInt(categoryId as string) : undefined,
+        condition: condition as string,
+        search: search as string,
+      };
+      
+      const products = await storage.getNearbyProducts(lat, lon, radiusKm, filters);
+      res.json(products);
+    } catch (error) {
+      console.error("Error getting nearby products:", error);
+      res.status(500).json({ message: "Failed to get nearby products" });
+    }
+  });
+
+  app.get("/api/users/nearby", async (req, res) => {
+    try {
+      const { latitude, longitude, radius = 50, isServiceProvider } = req.query;
+      
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+      
+      const lat = parseFloat(latitude as string);
+      const lon = parseFloat(longitude as string);
+      const radiusKm = parseFloat(radius as string);
+      
+      if (isNaN(lat) || isNaN(lon) || isNaN(radiusKm)) {
+        return res.status(400).json({ message: "Invalid coordinates or radius" });
+      }
+      
+      const serviceProviderFilter = isServiceProvider !== undefined ? 
+        isServiceProvider === 'true' : undefined;
+      
+      const users = await storage.getNearbyUsers(lat, lon, radiusKm, serviceProviderFilter);
+      res.json(users);
+    } catch (error) {
+      console.error("Error getting nearby users:", error);
+      res.status(500).json({ message: "Failed to get nearby users" });
+    }
+  });
+
+  app.patch("/api/users/:id/location", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { latitude, longitude, location } = req.body;
+      
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+      
+      const lat = parseFloat(latitude);
+      const lon = parseFloat(longitude);
+      
+      if (isNaN(lat) || isNaN(lon)) {
+        return res.status(400).json({ message: "Invalid coordinates" });
+      }
+      
+      const user = await storage.updateUserLocation(id, lat, lon, location);
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json(user);
+    } catch (error) {
+      console.error("Error updating user location:", error);
+      res.status(500).json({ message: "Failed to update user location" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
