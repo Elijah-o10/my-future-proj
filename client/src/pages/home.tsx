@@ -30,12 +30,12 @@ export default function Home() {
   const featuredProducts = products?.slice(0, 4) || [];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-emerald-50">
+    <div className="min-h-screen" style={{ background: 'hsl(0, 0%, 96%)' /* Light Gray Background */ }}>
       <Header />
       <HeroSection />
       
       {/* Services Section */}
-      <section id="services" className="py-20 bg-gradient-to-r from-purple-50/50 to-white/50 backdrop-blur-sm">
+      <section id="services" className="py-20" style={{ background: 'linear-gradient(135deg, hsl(207, 69%, 22%, 0.03) 0%, hsl(180, 58%, 51%, 0.03) 100%)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold gradient-text mb-6">Popular Services</h2>
@@ -47,7 +47,7 @@ export default function Home() {
             {serviceCategories?.map((category) => (
               <Link key={category.id} href={`/services?category=${category.id}`}>
                 <div className="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer text-center">
-                  <i className={`${category.icon} text-3xl text-blue-600 mb-3`}></i>
+                  <i className={`${category.icon} text-3xl mb-3`} style={{ color: 'hsl(207, 69%, 22%)' /* Deep Blue */ }}></i>
                   <h3 className="font-medium text-slate-900">{category.name}</h3>
                 </div>
               </Link>
@@ -83,7 +83,7 @@ export default function Home() {
       </section>
 
       {/* Marketplace Section */}
-      <section id="marketplace" className="py-20 bg-gradient-to-l from-emerald-50/50 to-white/50 backdrop-blur-sm">
+      <section id="marketplace" className="py-20" style={{ background: 'linear-gradient(135deg, hsl(180, 58%, 51%, 0.03) 0%, hsl(207, 69%, 22%, 0.03) 100%)' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold gradient-text mb-6">Marketplace</h2>
@@ -93,7 +93,15 @@ export default function Home() {
           {/* Product Categories */}
           <div className="flex flex-wrap justify-center gap-3 mb-12">
             <Link href="/marketplace">
-              <button className="bg-emerald-100 text-emerald-800 px-4 py-2 rounded-full font-medium hover:bg-emerald-200 transition-colors">
+              <button 
+                className="px-4 py-2 rounded-full font-medium transition-colors" 
+                style={{ 
+                  backgroundColor: 'hsl(180, 58%, 90%)', 
+                  color: 'hsl(180, 58%, 30%)',
+                }}
+                onMouseEnter={(e) => { const target = e.target as HTMLElement; target.style.backgroundColor = 'hsl(180, 58%, 85%)'; }} 
+                onMouseLeave={(e) => { const target = e.target as HTMLElement; target.style.backgroundColor = 'hsl(180, 58%, 90%)'; }}
+              >
                 All Products
               </button>
             </Link>

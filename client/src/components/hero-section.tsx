@@ -27,15 +27,15 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="bg-gradient-to-br from-purple-600 via-purple-700 to-emerald-600 text-white relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-purple-800/20 to-emerald-800/20"></div>
+    <section className="text-white relative overflow-hidden" style={{ background: 'linear-gradient(135deg, hsl(207, 69%, 22%) 0%, hsl(207, 69%, 30%) 50%, hsl(180, 58%, 51%) 100%)' }}>
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, hsl(207, 69%, 18%, 0.2) 0%, hsl(180, 58%, 41%, 0.2) 100%)' }}></div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-10">
         <div className="text-center">
           <h1 className="text-5xl sm:text-7xl font-bold mb-8 leading-tight">
             Find Local Services & 
-            <span className="bg-gradient-to-r from-emerald-300 to-emerald-100 bg-clip-text text-transparent"> Great Products</span>
+            <span style={{ background: 'linear-gradient(135deg, hsl(180, 58%, 80%) 0%, hsl(28, 95%, 70%) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}> Great Products</span>
           </h1>
-          <p className="text-2xl text-purple-100 mb-16 max-w-4xl mx-auto leading-relaxed">
+          <p className="text-2xl mb-16 max-w-4xl mx-auto leading-relaxed" style={{ color: 'hsl(210, 40%, 90%)' }}>
             Connect with trusted service providers in your area and discover amazing products from local businesses and community members.
           </p>
 
@@ -45,9 +45,10 @@ export default function HeroSection() {
               <button
                 className={`flex-1 py-4 px-6 rounded-xl font-semibold transition-all duration-300 ${
                   activeTab === "services"
-                    ? "bg-white text-purple-700 shadow-lg scale-105"
+                    ? "bg-white shadow-lg scale-105"
                     : "text-white/80 hover:text-white hover:bg-white/10"
                 }`}
+                style={activeTab === "services" ? { color: 'hsl(207, 69%, 22%)' } : {}}
                 onClick={() => setActiveTab("services")}
               >
                 <i className="fas fa-wrench mr-3"></i>Services
@@ -55,9 +56,10 @@ export default function HeroSection() {
               <button
                 className={`flex-1 py-4 px-6 rounded-xl font-semibold transition-all duration-300 ${
                   activeTab === "products"
-                    ? "bg-white text-purple-700 shadow-lg scale-105"
+                    ? "bg-white shadow-lg scale-105"
                     : "text-white/80 hover:text-white hover:bg-white/10"
                 }`}
+                style={activeTab === "products" ? { color: 'hsl(207, 69%, 22%)' } : {}}
                 onClick={() => setActiveTab("products")}
               >
                 <i className="fas fa-shopping-bag mr-3"></i>Products
@@ -129,7 +131,8 @@ export default function HeroSection() {
                 </div>
                 <Button
                   onClick={handleSearchProducts}
-                  className="w-full mt-6 btn-emerald text-lg py-4"
+                  className="w-full mt-6 text-lg py-4"
+                  style={{ background: 'hsl(28, 95%, 56%)', color: 'white' }}
                 >
                   <i className="fas fa-search mr-2"></i>Search Products
                 </Button>

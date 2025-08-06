@@ -3,34 +3,40 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(222, 84%, 4.9%);
-  --muted: hsl(210, 40%, 98%);
+  --background: hsl(0, 0%, 96%); /* Light Gray Background #F5F5F5 */
+  --foreground: hsl(210, 24%, 20%); /* Dark Gray Text #333333 */
+  --muted: hsl(0, 0%, 96%); /* Light Gray #F5F5F5 */
   --muted-foreground: hsl(215, 16%, 46.9%);
   --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(222, 84%, 4.9%);
+  --popover-foreground: hsl(210, 24%, 20%);
   --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(222, 84%, 4.9%);
+  --card-foreground: hsl(210, 24%, 20%);
   --border: hsl(214, 32%, 91%);
   --input: hsl(214, 32%, 91%);
-  --primary: hsl(260, 84%, 66%);
+  --primary: hsl(207, 69%, 22%); /* Deep Blue #1F4E79 */
   --primary-foreground: hsl(210, 40%, 98%);
   --secondary: hsl(210, 40%, 96%);
-  --secondary-foreground: hsl(222, 47%, 11%);
-  --accent: hsl(210, 40%, 96%);
-  --accent-foreground: hsl(222, 47%, 11%);
+  --secondary-foreground: hsl(210, 24%, 20%);
+  --accent: hsl(180, 58%, 51%); /* Teal #3FBAC2 */
+  --accent-foreground: hsl(210, 40%, 98%);
   --destructive: hsl(0, 84%, 60%);
   --destructive-foreground: hsl(210, 40%, 98%);
-  --ring: hsl(222, 84%, 4.9%);
+  --ring: hsl(207, 69%, 22%);
   --radius: 0.75rem;
   
-  /* Custom modern colors */
-  --gradient-primary: linear-gradient(135deg, hsl(260, 84%, 66%) 0%, hsl(280, 90%, 70%) 100%);
-  --gradient-secondary: linear-gradient(135deg, hsl(158, 64%, 52%) 0%, hsl(180, 64%, 55%) 100%);
+  /* ServiceMarket Color Scheme */
+  --primary-blue: hsl(207, 69%, 22%); /* Deep Blue #1F4E79 */
+  --accent-teal: hsl(180, 58%, 51%); /* Teal #3FBAC2 */
+  --cta-orange: hsl(28, 95%, 56%); /* Warm Orange #F78C25 */
+  --bg-light-gray: hsl(0, 0%, 96%); /* Light Gray #F5F5F5 */
+  --text-dark-gray: hsl(210, 24%, 20%); /* Dark Gray #333333 */
+  
+  --gradient-primary: linear-gradient(135deg, hsl(207, 69%, 22%) 0%, hsl(207, 69%, 32%) 100%);
+  --gradient-secondary: linear-gradient(135deg, hsl(180, 58%, 51%) 0%, hsl(180, 58%, 61%) 100%);
   --emerald-50: hsl(151, 81%, 96%);
   --emerald-100: hsl(149, 80%, 90%);
-  --emerald-600: hsl(158, 64%, 52%);
-  --emerald-700: hsl(158, 64%, 42%);
+  --emerald-600: hsl(180, 58%, 51%); /* Updated to teal */
+  --emerald-700: hsl(180, 58%, 41%);
   
   /* Modern neutral palette */
   --slate-50: hsl(210, 40%, 98%);
@@ -80,15 +86,24 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105;
+    background: hsl(207, 69%, 22%); /* Deep Blue #1F4E79 */
+    @apply hover:bg-blue-900 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105;
   }
   
   .btn-secondary {
-    @apply bg-white/80 backdrop-blur-sm hover:bg-white text-purple-600 px-6 py-3 rounded-xl font-medium border border-purple-200 transition-all duration-300 hover:shadow-lg hover:scale-105;
+    @apply bg-white/80 backdrop-blur-sm hover:bg-white px-6 py-3 rounded-xl font-medium border transition-all duration-300 hover:shadow-lg hover:scale-105;
+    color: hsl(207, 69%, 22%);
+    border-color: hsl(207, 69%, 22%);
   }
   
   .btn-emerald {
-    @apply bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105;
+    background: hsl(180, 58%, 51%); /* Teal #3FBAC2 */
+    @apply hover:bg-teal-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105;
+  }
+  
+  .btn-cta {
+    background: hsl(28, 95%, 56%); /* Warm Orange #F78C25 */
+    @apply hover:bg-orange-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105;
   }
   
   .card-hover {
@@ -100,7 +115,8 @@
   }
   
   .gradient-text {
-    @apply bg-gradient-to-r from-purple-600 to-purple-800 bg-clip-text text-transparent;
+    background: linear-gradient(135deg, hsl(207, 69%, 22%) 0%, hsl(180, 58%, 51%) 100%);
+    @apply bg-clip-text text-transparent;
   }
   
   .text-slate-600 {
@@ -112,15 +128,15 @@
   }
   
   .text-slate-900 {
-    color: hsl(222, 84%, 4.9%);
+    color: hsl(210, 24%, 20%); /* Dark Gray #333333 */
   }
   
   .bg-slate-50 {
-    background-color: hsl(210, 40%, 98%);
+    background-color: hsl(0, 0%, 96%); /* Light Gray #F5F5F5 */
   }
   
   .bg-slate-100 {
-    background-color: hsl(210, 40%, 96%);
+    background-color: hsl(0, 0%, 96%); /* Light Gray #F5F5F5 */
   }
   
   .bg-slate-900 {
