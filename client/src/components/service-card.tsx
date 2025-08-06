@@ -25,13 +25,15 @@ export default function ServiceCard({ service }: ServiceCardProps) {
         </div>
       <div className="p-6">
         <div className="flex items-center mb-4">
-          <Link href={`/profile/${service.user.id}`}>
-            <img
-              src={userImage}
-              alt={`${service.user.firstName} ${service.user.lastName}`}
-              className="w-14 h-14 rounded-full object-cover mr-4 cursor-pointer hover:ring-4 hover:ring-purple-200 transition-all"
-            />
-          </Link>
+          <img
+            src={userImage}
+            alt={`${service.user.firstName} ${service.user.lastName}`}
+            className="w-14 h-14 rounded-full object-cover mr-4 cursor-pointer hover:ring-4 hover:ring-purple-200 transition-all"
+            onClick={(e) => {
+              e.stopPropagation();
+              window.location.href = `/profile/${service.user.id}`;
+            }}
+          />
           <div>
             <h4 className="font-bold text-slate-900 text-lg group-hover:text-purple-700 transition-colors">{service.title}</h4>
             <div className="flex items-center mt-1">

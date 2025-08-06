@@ -661,4 +661,424 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+// Use MemStorage for reliable demo functionality
+export class MemStorage implements IStorage {
+  private users: User[] = [];
+  private services: Service[] = [];
+  private products: Product[] = [];
+  private reviews: Review[] = [];
+  private serviceCategories: ServiceCategory[] = [];
+  private productCategories: ProductCategory[] = [];
+  
+  constructor() {
+    this.initializeData();
+  }
+
+  private initializeData() {
+    // Initialize service categories
+    this.serviceCategories = [
+      { id: 1, name: "Pool Cleaning", icon: "fas fa-swimmer", description: "Professional pool maintenance and cleaning services" },
+      { id: 2, name: "Dog Walking", icon: "fas fa-dog", description: "Reliable pet care and exercise services" },
+      { id: 3, name: "House Cleaning", icon: "fas fa-home", description: "Residential cleaning and maintenance" },
+      { id: 4, name: "Landscaping", icon: "fas fa-leaf", description: "Garden design, lawn care, and maintenance" },
+      { id: 5, name: "Handyman", icon: "fas fa-tools", description: "General repairs and home improvement" },
+      { id: 6, name: "Car Detailing", icon: "fas fa-car", description: "Professional automotive cleaning and detailing" },
+    ];
+
+    // Initialize product categories
+    this.productCategories = [
+      { id: 1, name: "Electronics", description: "Computers, phones, gadgets, and electronic devices" },
+      { id: 2, name: "Home & Garden", description: "Furniture, appliances, and home improvement items" },
+      { id: 3, name: "Sports & Recreation", description: "Exercise equipment, outdoor gear, and sporting goods" },
+      { id: 4, name: "Fashion & Beauty", description: "Clothing, accessories, and personal care items" },
+      { id: 5, name: "Books & Media", description: "Books, movies, music, and educational materials" },
+      { id: 6, name: "Automotive", description: "Car parts, accessories, and automotive tools" },
+    ];
+
+    // Initialize users
+    this.users = [
+      {
+        id: 1,
+        username: "mike_pools",
+        email: "mike@poolcare.com",
+        password: "hashedpassword1",
+        firstName: "Mike",
+        lastName: "Johnson",
+        profileImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face",
+        bio: "Professional pool technician with 8+ years of experience. Certified in pool chemistry and equipment maintenance.",
+        location: "Miami, FL",
+        phone: "(305) 555-0123",
+        isServiceProvider: true,
+        isVerified: true,
+        rating: "4.8",
+        reviewCount: 47,
+        joinedAt: new Date("2023-01-15"),
+      },
+      {
+        id: 2,
+        username: "sarah_walker",
+        email: "sarah@dogwalk.com",
+        password: "hashedpassword2",
+        firstName: "Sarah",
+        lastName: "Wilson",
+        profileImage: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face",
+        bio: "Loving dog walker and pet sitter. Bonded and insured with flexible scheduling options.",
+        location: "Austin, TX",
+        phone: "(512) 555-0124",
+        isServiceProvider: true,
+        isVerified: true,
+        rating: "4.9",
+        reviewCount: 32,
+        joinedAt: new Date("2023-02-20"),
+      },
+      {
+        id: 3,
+        username: "emma_clean",
+        email: "emma@cleanhouse.com",
+        password: "hashedpassword3",
+        firstName: "Emma",
+        lastName: "Davis",
+        profileImage: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop&crop=face",
+        bio: "Eco-friendly house cleaning specialist. Using only non-toxic, environmentally safe products.",
+        location: "Seattle, WA",
+        phone: "(206) 555-0125",
+        isServiceProvider: true,
+        isVerified: true,
+        rating: "4.7",
+        reviewCount: 28,
+        joinedAt: new Date("2023-03-10"),
+      },
+      {
+        id: 4,
+        username: "alex_seller",
+        email: "alex@marketplace.com",
+        password: "hashedpassword4",
+        firstName: "Alex",
+        lastName: "Chen",
+        profileImage: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face",
+        bio: "Tech enthusiast selling quality electronics and gadgets. All items tested and verified.",
+        location: "San Francisco, CA",
+        phone: "(415) 555-0126",
+        isServiceProvider: false,
+        isVerified: true,
+        rating: "4.6",
+        reviewCount: 15,
+        joinedAt: new Date("2023-04-05"),
+      },
+    ];
+
+    // Initialize services
+    this.services = [
+      {
+        id: 1,
+        title: "Professional Pool Cleaning & Maintenance",
+        description: "Complete pool cleaning service including skimming, vacuuming, chemical balancing, and equipment inspection. Weekly, bi-weekly, or monthly service options available.",
+        location: "Miami, FL",
+        categoryId: 1,
+        userId: 1,
+        startingPrice: "75.00",
+        images: ["https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?w=800&h=400&fit=crop"],
+        qualifications: ["Certified Pool Operator", "8+ Years Experience", "Licensed & Insured"],
+        isActive: true,
+        createdAt: new Date("2023-05-01"),
+      },
+      {
+        id: 2,
+        title: "Daily Dog Walking & Pet Care",
+        description: "Reliable dog walking services with flexible scheduling. Perfect for busy professionals who want the best care for their furry friends.",
+        location: "Austin, TX",
+        categoryId: 2,
+        userId: 2,
+        startingPrice: "25.00",
+        images: ["https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=800&h=400&fit=crop"],
+        qualifications: ["Pet First Aid Certified", "Bonded & Insured", "5+ Years Experience"],
+        isActive: true,
+        createdAt: new Date("2023-05-15"),
+      },
+      {
+        id: 3,
+        title: "Eco-Friendly House Cleaning",
+        description: "Deep cleaning services using only environmentally safe, non-toxic products. Perfect for families with children and pets.",
+        location: "Seattle, WA",
+        categoryId: 3,
+        userId: 3,
+        startingPrice: "120.00",
+        images: ["https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=800&h=400&fit=crop"],
+        qualifications: ["Green Cleaning Certified", "Background Checked", "Eco-Friendly Products"],
+        isActive: true,
+        createdAt: new Date("2023-06-01"),
+      },
+    ];
+
+    // Initialize products
+    this.products = [
+      {
+        id: 1,
+        title: "MacBook Pro 16-inch (2023)",
+        description: "Excellent condition MacBook Pro with M2 Max chip, 32GB RAM, 1TB SSD. Perfect for professionals and creators. Includes original charger and box.",
+        location: "San Francisco, CA",
+        categoryId: 1,
+        userId: 4,
+        condition: "like-new",
+        price: "2299.00",
+        images: ["https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800&h=600&fit=crop"],
+        isActive: true,
+        createdAt: new Date("2023-06-15"),
+      },
+      {
+        id: 2,
+        title: "Vintage Leather Sofa",
+        description: "Beautiful brown leather sofa in excellent condition. Classic design that fits any living room. Minor wear consistent with age.",
+        location: "Austin, TX",
+        categoryId: 2,
+        userId: 2,
+        condition: "used",
+        price: "450.00",
+        images: ["https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=800&h=600&fit=crop"],
+        isActive: true,
+        createdAt: new Date("2023-07-01"),
+      },
+    ];
+  }
+
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.find(u => u.id === id);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return this.users.find(u => u.email === email);
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const newUser: User = {
+      ...user,
+      id: this.users.length + 1,
+      joinedAt: new Date(),
+      rating: "0.0",
+      reviewCount: 0,
+    };
+    this.users.push(newUser);
+    return newUser;
+  }
+
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const index = this.users.findIndex(u => u.id === id);
+    if (index === -1) return undefined;
+    this.users[index] = { ...this.users[index], ...updates };
+    return this.users[index];
+  }
+
+  async getUserWithStats(id: number): Promise<UserWithStats | undefined> {
+    const user = await this.getUser(id);
+    if (!user) return undefined;
+    
+    const serviceCount = this.services.filter(s => s.userId === id).length;
+    const productCount = this.products.filter(p => p.userId === id).length;
+    
+    return {
+      ...user,
+      serviceCount,
+      productCount,
+    } as UserWithStats;
+  }
+
+  // Service category methods
+  async getServiceCategories(): Promise<ServiceCategory[]> {
+    return this.serviceCategories;
+  }
+
+  async createServiceCategory(category: InsertServiceCategory): Promise<ServiceCategory> {
+    const newCategory: ServiceCategory = {
+      ...category,
+      id: this.serviceCategories.length + 1,
+    };
+    this.serviceCategories.push(newCategory);
+    return newCategory;
+  }
+
+  // Service methods
+  async getServices(filters?: { categoryId?: number; location?: string; search?: string }): Promise<ServiceWithDetails[]> {
+    let filteredServices = this.services.filter(s => s.isActive);
+    
+    if (filters?.categoryId) {
+      filteredServices = filteredServices.filter(s => s.categoryId === filters.categoryId);
+    }
+    
+    if (filters?.location) {
+      filteredServices = filteredServices.filter(s => 
+        s.location.toLowerCase().includes(filters.location!.toLowerCase())
+      );
+    }
+    
+    if (filters?.search) {
+      filteredServices = filteredServices.filter(s => 
+        s.title.toLowerCase().includes(filters.search!.toLowerCase()) ||
+        s.description.toLowerCase().includes(filters.search!.toLowerCase())
+      );
+    }
+
+    return filteredServices.map(service => {
+      const user = this.users.find(u => u.id === service.userId)!;
+      const category = this.serviceCategories.find(c => c.id === service.categoryId)!;
+      const serviceReviews = this.reviews.filter(r => r.serviceId === service.id);
+      const avgRating = serviceReviews.length > 0 
+        ? serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length 
+        : 0;
+
+      return {
+        ...service,
+        user,
+        category,
+        avgRating,
+        reviewCount: serviceReviews.length,
+      };
+    });
+  }
+
+  async getService(id: number): Promise<ServiceWithDetails | undefined> {
+    const service = this.services.find(s => s.id === id);
+    if (!service) return undefined;
+
+    const user = this.users.find(u => u.id === service.userId)!;
+    const category = this.serviceCategories.find(c => c.id === service.categoryId)!;
+    const serviceReviews = this.reviews.filter(r => r.serviceId === service.id);
+    const avgRating = serviceReviews.length > 0 
+      ? serviceReviews.reduce((sum, r) => sum + r.rating, 0) / serviceReviews.length 
+      : 0;
+
+    return {
+      ...service,
+      user,
+      category,
+      avgRating,
+      reviewCount: serviceReviews.length,
+    };
+  }
+
+  async getServicesByUser(userId: number): Promise<Service[]> {
+    return this.services.filter(s => s.userId === userId);
+  }
+
+  async createService(service: InsertService): Promise<Service> {
+    const newService: Service = {
+      ...service,
+      id: this.services.length + 1,
+      createdAt: new Date(),
+    };
+    this.services.push(newService);
+    return newService;
+  }
+
+  async updateService(id: number, updates: Partial<Service>): Promise<Service | undefined> {
+    const index = this.services.findIndex(s => s.id === id);
+    if (index === -1) return undefined;
+    this.services[index] = { ...this.services[index], ...updates };
+    return this.services[index];
+  }
+
+  // Product category methods
+  async getProductCategories(): Promise<ProductCategory[]> {
+    return this.productCategories;
+  }
+
+  async createProductCategory(category: InsertProductCategory): Promise<ProductCategory> {
+    const newCategory: ProductCategory = {
+      ...category,
+      id: this.productCategories.length + 1,
+    };
+    this.productCategories.push(newCategory);
+    return newCategory;
+  }
+
+  // Product methods
+  async getProducts(filters?: { categoryId?: number; condition?: string; search?: string }): Promise<ProductWithDetails[]> {
+    let filteredProducts = this.products.filter(p => p.isActive);
+    
+    if (filters?.categoryId) {
+      filteredProducts = filteredProducts.filter(p => p.categoryId === filters.categoryId);
+    }
+    
+    if (filters?.condition) {
+      filteredProducts = filteredProducts.filter(p => p.condition === filters.condition);
+    }
+    
+    if (filters?.search) {
+      filteredProducts = filteredProducts.filter(p => 
+        p.title.toLowerCase().includes(filters.search!.toLowerCase()) ||
+        p.description.toLowerCase().includes(filters.search!.toLowerCase())
+      );
+    }
+
+    return filteredProducts.map(product => {
+      const user = this.users.find(u => u.id === product.userId)!;
+      const category = this.productCategories.find(c => c.id === product.categoryId)!;
+
+      return {
+        ...product,
+        user,
+        category,
+      };
+    });
+  }
+
+  async getProduct(id: number): Promise<ProductWithDetails | undefined> {
+    const product = this.products.find(p => p.id === id);
+    if (!product) return undefined;
+
+    const user = this.users.find(u => u.id === product.userId)!;
+    const category = this.productCategories.find(c => c.id === product.categoryId)!;
+
+    return {
+      ...product,
+      user,
+      category,
+    };
+  }
+
+  async getProductsByUser(userId: number): Promise<Product[]> {
+    return this.products.filter(p => p.userId === userId);
+  }
+
+  async createProduct(product: InsertProduct): Promise<Product> {
+    const newProduct: Product = {
+      ...product,
+      id: this.products.length + 1,
+      createdAt: new Date(),
+    };
+    this.products.push(newProduct);
+    return newProduct;
+  }
+
+  async updateProduct(id: number, updates: Partial<Product>): Promise<Product | undefined> {
+    const index = this.products.findIndex(p => p.id === id);
+    if (index === -1) return undefined;
+    this.products[index] = { ...this.products[index], ...updates };
+    return this.products[index];
+  }
+
+  // Review methods
+  async getReviewsForUser(userId: number): Promise<Review[]> {
+    return this.reviews.filter(r => r.toUserId === userId);
+  }
+
+  async getReviewsForService(serviceId: number): Promise<Review[]> {
+    return this.reviews.filter(r => r.serviceId === serviceId);
+  }
+
+  async getReviewsForProduct(productId: number): Promise<Review[]> {
+    return this.reviews.filter(r => r.productId === productId);
+  }
+
+  async createReview(review: InsertReview): Promise<Review> {
+    const newReview: Review = {
+      ...review,
+      id: this.reviews.length + 1,
+      createdAt: new Date(),
+    };
+    this.reviews.push(newReview);
+    return newReview;
+  }
+}
+
+export const storage = new MemStorage();

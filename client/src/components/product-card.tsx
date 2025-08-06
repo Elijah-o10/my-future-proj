@@ -51,13 +51,15 @@ export default function ProductCard({ product }: ProductCardProps) {
         <p className="text-slate-600 mb-4 line-clamp-2 leading-relaxed">{product.description}</p>
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <Link href={`/profile/${product.user.id}`}>
-                <img
-                  src={userImage}
-                  alt={`${product.user.firstName} ${product.user.lastName}`}
-                  className="w-8 h-8 rounded-full object-cover mr-3 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition-all"
-                />
-              </Link>
+              <img
+                src={userImage}
+                alt={`${product.user.firstName} ${product.user.lastName}`}
+                className="w-8 h-8 rounded-full object-cover mr-3 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition-all"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.location.href = `/profile/${product.user.id}`;
+                }}
+              />
               <div>
                 <span className="text-sm text-slate-600 font-medium">
                   {product.user.firstName} {product.user.lastName.charAt(0)}.
