@@ -6,7 +6,7 @@ The Neighborhood is a modern full-stack web application that connects communitie
 
 **Platform Status**: Fully completed and production-ready! All features implemented including user authentication with sign-up/login, user dashboard for managing services/products, clickable service and product cards leading to detail pages, user profile pages with statistics, complete API with persistent PostgreSQL database storage, modern responsive design throughout the platform, and fully functional messaging system for direct communication.
 
-**Recent Updates**: Built comprehensive messaging system with real-time chat functionality. Users can now message service providers and product sellers directly from detail pages, view all conversations in a dedicated Messages page, and engage in real-time chat with message history and read receipts. System includes database schema for conversations and messages, complete API endpoints, and intuitive user interface.
+**Recent Updates**: Fixed hero section Products tab functionality - resolved SelectItem error that was causing navigation to error page. Products tab now displays properly with updated resale-focused categories: Electronics, Furniture, Appliances, Clothing, Sports & Fitness, and Collectibles. Both hero section and marketplace section now show consistent product categories throughout the platform.
 
 ## User Preferences
 
