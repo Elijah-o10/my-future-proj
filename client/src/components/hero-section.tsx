@@ -125,11 +125,12 @@ export default function HeroSection() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="">All Categories</SelectItem>
-                        {productCategories?.map((category) => (
-                          <SelectItem key={category.id} value={category.id.toString()}>
-                            {category.name}
-                          </SelectItem>
-                        ))}
+                        <SelectItem value="1">Electronics</SelectItem>
+                        <SelectItem value="2">Furniture</SelectItem>
+                        <SelectItem value="3">Appliances</SelectItem>
+                        <SelectItem value="4">Clothing</SelectItem>
+                        <SelectItem value="5">Sports & Fitness</SelectItem>
+                        <SelectItem value="6">Collectibles</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
