@@ -14,6 +14,8 @@ import Auth from "./pages/auth";
 import Dashboard from "./pages/dashboard";
 import ComingSoon from "./pages/coming-soon";
 import Nearby from "./pages/nearby";
+import Messages from "./pages/messages";
+import Chat from "./pages/chat";
 
 function Router() {
   return (
@@ -21,6 +23,8 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/services" component={Services} />
       <Route path="/nearby" component={Nearby} />
+      <Route path="/messages" component={Messages} />
+      <Route path="/messages/:conversationId" component={Chat} />
       <Route path="/service/:id" component={ServiceDetail} />
       <Route path="/marketplace" component={Marketplace} />
       <Route path="/product/:id" component={ProductDetail} />

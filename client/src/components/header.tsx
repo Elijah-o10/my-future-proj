@@ -25,6 +25,7 @@ export default function Header() {
     { path: "/services", label: "Services" },
     { path: "/marketplace", label: "Marketplace" },
     { path: "/nearby", label: "Nearby" },
+    { path: "/messages", label: "Messages" },
     { path: "/#how-it-works", label: "How it Works" },
   ];
 

@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProductWithDetails } from "@shared/schema";
 import { useState } from "react";
+import { MessagePreviewCard } from "@/components/message-button";
 
 export default function ProductDetail() {
   const [, params] = useRoute("/product/:id");
@@ -236,10 +237,25 @@ export default function ProductDetail() {
               </CardContent>
             </Card>
 
-            {/* Contact Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4">
+            {/* Message Card */}
+            <MessagePreviewCard
+              recipientUser={{
+                id: product.user.id,
+                firstName: product.user.firstName || "",
+                lastName: product.user.lastName || "",
+                username: product.user.username,
+                profileImage: product.user.profileImage || undefined,
+                rating: product.user.rating || undefined,
+                isVerified: product.user.isVerified || false,
+              }}
+              productId={product.id}
+            />
+
+            {/* Alternative Contact Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 mt-4">
               <Button 
-                className="btn-emerald flex-1" 
+                variant="outline"
+                className="flex-1" 
                 size="lg"
                 onClick={() => {
                   const subject = `Inquiry about ${product.title}`;
@@ -248,7 +264,7 @@ export default function ProductDetail() {
                 }}
               >
                 <i className="fas fa-envelope mr-2"></i>
-                Contact Seller
+                Email Seller
               </Button>
               <Button 
                 variant="outline" 

@@ -1,0 +1,182 @@
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { MessageCircle, User } from "lucide-react";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { apiRequest } from "@/lib/queryClient";
+
+interface MessageButtonProps {
+  recipientUserId: number;
+  recipientUser?: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    username: string;
+    profileImage?: string;
+  };
+  productId?: number;
+  serviceId?: number;
+  size?: "sm" | "default" | "lg";
+  variant?: "default" | "outline" | "secondary";
+  className?: string;
+}
+
+// Mock current user ID for now
+const CURRENT_USER_ID = 1;
+
+export function MessageButton({
+  recipientUserId,
+  recipientUser,
+  productId,
+  serviceId,
+  size = "default",
+  variant = "default",
+  className = "",
+}: MessageButtonProps) {
+  const [, setLocation] = useLocation();
+  const [isLoading, setIsLoading] = useState(false);
+  const queryClient = useQueryClient();
+
+  const createConversationMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("/api/conversations", "POST", {
+        user1Id: CURRENT_USER_ID,
+        user2Id: recipientUserId,
+        productId,
+        serviceId,
+      });
+    },
+    onSuccess: (conversation: any) => {
+      queryClient.invalidateQueries({
+        queryKey: [`/api/users/${CURRENT_USER_ID}/conversations`],
+      });
+      setLocation(`/messages/${conversation.id}`);
+      setIsLoading(false);
+    },
+    onError: () => {
+      setIsLoading(false);
+    },
+  });
+
+  const handleMessageClick = () => {
+    if (recipientUserId === CURRENT_USER_ID) {
+      return; // Can't message yourself
+    }
+    
+    setIsLoading(true);
+    createConversationMutation.mutate();
+  };
+
+  // Don't show button if trying to message yourself
+  if (recipientUserId === CURRENT_USER_ID) {
+    return null;
+  }
+
+  return (
+    <Button
+      onClick={handleMessageClick}
+      disabled={isLoading || createConversationMutation.isPending}
+      size={size}
+      variant={variant}
+      className={className}
+    >
+      {isLoading || createConversationMutation.isPending ? (
+        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+      ) : (
+        <MessageCircle className="h-4 w-4 mr-2" />
+      )}
+      Message
+    </Button>
+  );
+}
+
+interface MessagePreviewCardProps {
+  recipientUser: {
+    id: number;
+    firstName: string;
+    lastName: string;
+    username: string;
+    profileImage?: string;
+    rating?: string;
+    isVerified?: boolean;
+  };
+  productId?: number;
+  serviceId?: number;
+}
+
+export function MessagePreviewCard({
+  recipientUser,
+  productId,
+  serviceId,
+}: MessagePreviewCardProps) {
+  const [, setLocation] = useLocation();
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const createConversationMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("/api/conversations", "POST", {
+        user1Id: CURRENT_USER_ID,
+        user2Id: recipientUser.id,
+        productId,
+        serviceId,
+      });
+    },
+    onSuccess: (conversation: any) => {
+      setLocation(`/messages/${conversation.id}`);
+      setIsLoading(false);
+    },
+    onError: () => {
+      setIsLoading(false);
+    },
+  });
+
+  const handleStartConversation = () => {
+    setIsLoading(true);
+    createConversationMutation.mutate();
+  };
+
+  return (
+    <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+      <CardHeader>
+        <CardTitle className="text-lg">Contact Seller</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="flex items-center space-x-3 mb-4">
+          <Avatar className="h-12 w-12">
+            <AvatarImage src={recipientUser.profileImage} alt={recipientUser.firstName} />
+            <AvatarFallback className="bg-gradient-to-r from-purple-600 to-pink-600 text-white">
+              <User className="h-6 w-6" />
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <p className="font-semibold text-gray-900">
+              {recipientUser.firstName} {recipientUser.lastName}
+            </p>
+            <p className="text-sm text-gray-600">@{recipientUser.username}</p>
+            {recipientUser.rating && (
+              <p className="text-sm text-yellow-600">
+                ⭐ {parseFloat(recipientUser.rating).toFixed(1)}
+              </p>
+            )}
+          </div>
+        </div>
+        
+        <Button 
+          onClick={handleStartConversation}
+          disabled={isLoading || createConversationMutation.isPending}
+          className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white"
+        >
+          {isLoading || createConversationMutation.isPending ? (
+            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+          ) : (
+            <MessageCircle className="h-4 w-4 mr-2" />
+          )}
+          Send Message
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}

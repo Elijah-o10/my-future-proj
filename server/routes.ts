@@ -6,6 +6,8 @@ import {
   insertServiceSchema,
   insertProductSchema,
   insertReviewSchema,
+  insertConversationSchema,
+  insertMessageSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -315,6 +317,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error updating user location:", error);
       res.status(500).json({ message: "Failed to update user location" });
+    }
+  });
+
+  // Messaging routes
+  app.post("/api/conversations", async (req, res) => {
+    try {
+      const conversationData = insertConversationSchema.parse(req.body);
+      
+      // Check if conversation already exists
+      const existingConversation = await storage.getConversation(
+        conversationData.user1Id,
+        conversationData.user2Id,
+        conversationData.productId,
+        conversationData.serviceId
+      );
+      
+      if (existingConversation) {
+        return res.json(existingConversation);
+      }
+      
+      const conversation = await storage.createConversation(conversationData);
+      res.status(201).json(conversation);
+    } catch (error) {
+      console.error("Error creating conversation:", error);
+      res.status(400).json({ message: "Invalid conversation data" });
+    }
+  });
+
+  app.get("/api/users/:userId/conversations", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const conversations = await storage.getUserConversations(userId);
+      res.json(conversations);
+    } catch (error) {
+      console.error("Error getting user conversations:", error);
+      res.status(500).json({ message: "Failed to get conversations" });
+    }
+  });
+
+  app.get("/api/conversations/:conversationId/messages", async (req, res) => {
+    try {
+      const conversationId = parseInt(req.params.conversationId);
+      const messages = await storage.getConversationMessages(conversationId);
+      res.json(messages);
+    } catch (error) {
+      console.error("Error getting conversation messages:", error);
+      res.status(500).json({ message: "Failed to get messages" });
+    }
+  });
+
+  app.post("/api/conversations/:conversationId/messages", async (req, res) => {
+    try {
+      const conversationId = parseInt(req.params.conversationId);
+      const messageData = insertMessageSchema.parse({
+        ...req.body,
+        conversationId,
+      });
+      
+      const message = await storage.createMessage(messageData);
+      res.status(201).json(message);
+    } catch (error) {
+      console.error("Error creating message:", error);
+      res.status(400).json({ message: "Invalid message data" });
+    }
+  });
+
+  app.patch("/api/conversations/:conversationId/read", async (req, res) => {
+    try {
+      const conversationId = parseInt(req.params.conversationId);
+      const { userId } = req.body;
+      
+      if (!userId) {
+        return res.status(400).json({ message: "User ID is required" });
+      }
+      
+      await storage.markMessagesAsRead(conversationId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking messages as read:", error);
+      res.status(500).json({ message: "Failed to mark messages as read" });
     }
   });
 

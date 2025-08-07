@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ServiceWithDetails, Review } from "@shared/schema";
 import { useState } from "react";
+import { MessagePreviewCard } from "@/components/message-button";
 
 export default function ServiceDetail() {
   const [, params] = useRoute("/service/:id");
@@ -220,10 +221,25 @@ export default function ServiceDetail() {
               </Card>
             )}
 
-            {/* Contact Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4">
+            {/* Message Card */}
+            <MessagePreviewCard
+              recipientUser={{
+                id: service.user.id,
+                firstName: service.user.firstName || "",
+                lastName: service.user.lastName || "",
+                username: service.user.username,
+                profileImage: service.user.profileImage || undefined,
+                rating: service.user.rating || undefined,
+                isVerified: service.user.isVerified || false,
+              }}
+              serviceId={service.id}
+            />
+
+            {/* Alternative Contact Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 mt-4">
               <Button 
-                className="btn-primary flex-1" 
+                variant="outline"
+                className="flex-1" 
                 size="lg"
                 onClick={() => {
                   const subject = `Inquiry about ${service.title}`;
@@ -232,7 +248,7 @@ export default function ServiceDetail() {
                 }}
               >
                 <i className="fas fa-envelope mr-2"></i>
-                Get Quote
+                Email Quote
               </Button>
               {service.user.phone && (
                 <Button 

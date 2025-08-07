@@ -3,6 +3,8 @@ import {
   services,
   products,
   reviews,
+  conversations,
+  messages,
   serviceCategories,
   productCategories,
   type User,
@@ -13,6 +15,10 @@ import {
   type InsertProduct,
   type Review,
   type InsertReview,
+  type Conversation,
+  type InsertConversation,
+  type Message,
+  type InsertMessage,
   type ServiceCategory,
   type InsertServiceCategory,
   type ProductCategory,
@@ -22,7 +28,7 @@ import {
   type UserWithStats,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, sql, like, ilike, between, isNotNull } from "drizzle-orm";
+import { eq, and, desc, sql, like, ilike, between, isNotNull, or, asc, ne } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -67,6 +73,14 @@ export interface IStorage {
   getNearbyProducts(latitude: number, longitude: number, radiusKm: number, filters?: { categoryId?: number; condition?: string; search?: string }): Promise<ProductWithDetails[]>;
   getNearbyUsers(latitude: number, longitude: number, radiusKm: number, isServiceProvider?: boolean): Promise<User[]>;
   updateUserLocation(userId: number, latitude: number, longitude: number, location?: string): Promise<User | undefined>;
+  
+  // Messaging
+  createConversation(conversation: InsertConversation): Promise<Conversation>;
+  getConversation(user1Id: number, user2Id: number, productId?: number, serviceId?: number): Promise<Conversation | undefined>;
+  getUserConversations(userId: number): Promise<(Conversation & { otherUser: User; lastMessage?: Message })[]>;
+  createMessage(message: InsertMessage): Promise<Message>;
+  getConversationMessages(conversationId: number): Promise<(Message & { fromUser: User })[]>;
+  markMessagesAsRead(conversationId: number, userId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -755,6 +769,133 @@ export class DatabaseStorage implements IStorage {
       totalServices: userServices.length,
       totalProducts: userProducts.length,
     };
+  }
+
+  // Messaging methods
+  async createConversation(conversationData: InsertConversation): Promise<Conversation> {
+    const [conversation] = await db
+      .insert(conversations)
+      .values(conversationData)
+      .returning();
+    return conversation;
+  }
+
+  async getConversation(user1Id: number, user2Id: number, productId?: number, serviceId?: number): Promise<Conversation | undefined> {
+    const conditions = [
+      or(
+        and(eq(conversations.user1Id, user1Id), eq(conversations.user2Id, user2Id)),
+        and(eq(conversations.user1Id, user2Id), eq(conversations.user2Id, user1Id))
+      )
+    ];
+
+    if (productId) {
+      conditions.push(eq(conversations.productId, productId));
+    }
+    if (serviceId) {
+      conditions.push(eq(conversations.serviceId, serviceId));
+    }
+
+    const [conversation] = await db
+      .select()
+      .from(conversations)
+      .where(and(...conditions));
+    
+    return conversation;
+  }
+
+  async getUserConversations(userId: number): Promise<(Conversation & { otherUser: User; lastMessage?: Message })[]> {
+    const userConversations = await db
+      .select({
+        id: conversations.id,
+        user1Id: conversations.user1Id,
+        user2Id: conversations.user2Id,
+        productId: conversations.productId,
+        serviceId: conversations.serviceId,
+        lastMessageAt: conversations.lastMessageAt,
+        createdAt: conversations.createdAt,
+        otherUser: users,
+      })
+      .from(conversations)
+      .leftJoin(
+        users,
+        or(
+          and(eq(conversations.user1Id, userId), eq(users.id, conversations.user2Id)),
+          and(eq(conversations.user2Id, userId), eq(users.id, conversations.user1Id))
+        )
+      )
+      .where(
+        or(
+          eq(conversations.user1Id, userId),
+          eq(conversations.user2Id, userId)
+        )
+      )
+      .orderBy(desc(conversations.lastMessageAt));
+
+    // Get last message for each conversation
+    const conversationsWithMessages = await Promise.all(
+      userConversations.map(async (conv) => {
+        const [lastMessage] = await db
+          .select()
+          .from(messages)
+          .where(eq(messages.conversationId, conv.id))
+          .orderBy(desc(messages.createdAt))
+          .limit(1);
+
+        return {
+          ...conv,
+          lastMessage,
+        };
+      })
+    );
+
+    return conversationsWithMessages;
+  }
+
+  async createMessage(messageData: InsertMessage): Promise<Message> {
+    const [message] = await db
+      .insert(messages)
+      .values(messageData)
+      .returning();
+
+    // Update conversation's lastMessageAt
+    await db
+      .update(conversations)
+      .set({ lastMessageAt: new Date() })
+      .where(eq(conversations.id, messageData.conversationId));
+
+    return message;
+  }
+
+  async getConversationMessages(conversationId: number): Promise<(Message & { fromUser: User })[]> {
+    const conversationMessages = await db
+      .select({
+        id: messages.id,
+        conversationId: messages.conversationId,
+        fromUserId: messages.fromUserId,
+        content: messages.content,
+        isRead: messages.isRead,
+        createdAt: messages.createdAt,
+        fromUser: users,
+      })
+      .from(messages)
+      .leftJoin(users, eq(messages.fromUserId, users.id))
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(asc(messages.createdAt));
+
+    return conversationMessages;
+  }
+
+  async markMessagesAsRead(conversationId: number, userId: number): Promise<void> {
+    await db
+      .update(messages)
+      .set({ isRead: true })
+      .where(
+        and(
+          eq(messages.conversationId, conversationId),
+          ne(messages.fromUserId, userId),
+          eq(messages.isRead, false)
+        )
+      );
   }
 }
 
