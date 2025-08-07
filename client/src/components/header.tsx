@@ -24,7 +24,7 @@ export default function Header() {
   const navLinks = [
     { path: "/services", label: "Services" },
     { path: "/marketplace", label: "Marketplace" },
-    { path: "/nearby", label: "Nearby" },
+    { path: "/nearby", label: "About Creator" },
     { path: "/messages", label: "Messages" },
     { path: "/#how-it-works", label: "How it Works" },
   ];
