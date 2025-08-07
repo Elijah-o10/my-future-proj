@@ -97,6 +97,17 @@ export const messages = pgTable("messages", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const helpMessages = pgTable("help_messages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  messageType: text("message_type").notNull(), // "bug", "feature", "suggestion", "help", "feedback", "other"
+  subject: text("subject").notNull(),
+  message: text("message").notNull(),
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   rating: true,
@@ -138,6 +149,11 @@ export const insertMessageSchema = createInsertSchema(messages).omit({
   createdAt: true,
 });
 
+export const insertHelpMessageSchema = createInsertSchema(helpMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertServiceCategory = z.infer<typeof insertServiceCategorySchema>;
@@ -154,6 +170,8 @@ export type InsertConversation = z.infer<typeof insertConversationSchema>;
 export type Conversation = typeof conversations.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type Message = typeof messages.$inferSelect;
+export type InsertHelpMessage = z.infer<typeof insertHelpMessageSchema>;
+export type HelpMessage = typeof helpMessages.$inferSelect;
 
 // Extended types for API responses
 export type ServiceWithDetails = Service & {

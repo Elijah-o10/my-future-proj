@@ -5,6 +5,7 @@ import {
   reviews,
   conversations,
   messages,
+  helpMessages,
   serviceCategories,
   productCategories,
   type User,
@@ -19,6 +20,8 @@ import {
   type InsertConversation,
   type Message,
   type InsertMessage,
+  type HelpMessage,
+  type InsertHelpMessage,
   type ServiceCategory,
   type InsertServiceCategory,
   type ProductCategory,
@@ -81,6 +84,11 @@ export interface IStorage {
   createMessage(message: InsertMessage): Promise<Message>;
   getConversationMessages(conversationId: number): Promise<(Message & { fromUser: User })[]>;
   markMessagesAsRead(conversationId: number, userId: number): Promise<void>;
+  
+  // Help Messages
+  createHelpMessage(helpMessage: InsertHelpMessage): Promise<HelpMessage>;
+  getHelpMessages(filters?: { isRead?: boolean; messageType?: string }): Promise<HelpMessage[]>;
+  markHelpMessageAsRead(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -896,6 +904,37 @@ export class DatabaseStorage implements IStorage {
           eq(messages.isRead, false)
         )
       );
+  }
+
+  // Help Messages
+  async createHelpMessage(helpMessage: InsertHelpMessage): Promise<HelpMessage> {
+    const [newHelpMessage] = await db.insert(helpMessages).values(helpMessage).returning();
+    return newHelpMessage;
+  }
+
+  async getHelpMessages(filters?: { isRead?: boolean; messageType?: string }): Promise<HelpMessage[]> {
+    const conditions = [];
+    
+    if (filters?.isRead !== undefined) {
+      conditions.push(eq(helpMessages.isRead, filters.isRead));
+    }
+    
+    if (filters?.messageType) {
+      conditions.push(eq(helpMessages.messageType, filters.messageType));
+    }
+
+    return await db
+      .select()
+      .from(helpMessages)
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(helpMessages.createdAt));
+  }
+
+  async markHelpMessageAsRead(id: number): Promise<void> {
+    await db
+      .update(helpMessages)
+      .set({ isRead: true })
+      .where(eq(helpMessages.id, id));
   }
 }
 

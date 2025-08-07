@@ -8,6 +8,7 @@ import {
   insertReviewSchema,
   insertConversationSchema,
   insertMessageSchema,
+  insertHelpMessageSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -397,6 +398,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error marking messages as read:", error);
       res.status(500).json({ message: "Failed to mark messages as read" });
+    }
+  });
+
+  // Help Messages
+  app.post("/api/help-messages", async (req, res) => {
+    try {
+      const helpMessageData = insertHelpMessageSchema.parse(req.body);
+      const helpMessage = await storage.createHelpMessage(helpMessageData);
+      res.status(201).json(helpMessage);
+    } catch (error) {
+      console.error("Error creating help message:", error);
+      res.status(400).json({ message: "Invalid help message data" });
+    }
+  });
+
+  app.get("/api/help-messages", async (req, res) => {
+    try {
+      const { isRead, messageType } = req.query;
+      const filters = {
+        isRead: isRead !== undefined ? isRead === 'true' : undefined,
+        messageType: messageType as string,
+      };
+      
+      const helpMessages = await storage.getHelpMessages(filters);
+      res.json(helpMessages);
+    } catch (error) {
+      console.error("Error getting help messages:", error);
+      res.status(500).json({ message: "Failed to get help messages" });
+    }
+  });
+
+  app.patch("/api/help-messages/:id/read", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.markHelpMessageAsRead(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking help message as read:", error);
+      res.status(500).json({ message: "Failed to mark help message as read" });
     }
   });
 

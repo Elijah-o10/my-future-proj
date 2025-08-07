@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Help() {
   const [name, setName] = useState("");
@@ -17,35 +19,53 @@ export default function Help() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    // Simulate sending message (you can implement actual email sending later)
-    try {
-      // For now, just show a success message
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
+  const submitHelpMessage = useMutation({
+    mutationFn: async (data: { name: string; email: string; subject: string; message: string; messageType: string }) => {
+      return await apiRequest("/api/help-messages", {
+        method: "POST",
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
       toast({
         title: "Message Sent Successfully!",
         description: "Thank you for your feedback. I'll get back to you soon.",
       });
-
       // Reset form
       setName("");
       setEmail("");
       setSubject("");
       setMessage("");
       setMessageType("");
-    } catch (error) {
+    },
+    onError: () => {
       toast({
         title: "Error",
         description: "Failed to send message. Please try again.",
         variant: "destructive",
       });
-    } finally {
-      setIsSubmitting(false);
     }
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!name || !email || !subject || !message || !messageType) {
+      toast({
+        title: "Error",
+        description: "Please fill in all fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    submitHelpMessage.mutate({
+      name,
+      email,
+      subject,
+      message,
+      messageType
+    });
   };
 
   return (
@@ -149,9 +169,9 @@ export default function Help() {
                   <Button
                     type="submit"
                     className="w-full btn-primary text-lg py-3"
-                    disabled={isSubmitting}
+                    disabled={submitHelpMessage.isPending}
                   >
-                    {isSubmitting ? (
+                    {submitHelpMessage.isPending ? (
                       <div className="flex items-center">
                         <i className="fas fa-spinner fa-spin mr-2"></i>
                         Sending Message...
