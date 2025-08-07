@@ -51,7 +51,14 @@ export default function Header() {
           <div className="flex items-center">
             <div className="flex-shrink-0">
               <Link href="/">
-                <h1 className="gradient-text cursor-pointer font-bold text-left text-[30px] leading-none">The Neighborhood</h1>
+                <div className="flex items-center space-x-3 cursor-pointer">
+                  <img 
+                    src="/attached_assets/Screenshot 2025-08-06 235300_1754549599860.png" 
+                    alt="The Neighborhood Logo" 
+                    className="h-10 w-auto"
+                  />
+                  <h1 className="gradient-text font-bold text-left text-[24px] leading-none">The Neighborhood</h1>
+                </div>
               </Link>
             </div>
           </div>
