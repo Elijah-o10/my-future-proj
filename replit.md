@@ -4,9 +4,9 @@
 
 ServiceMarket is a modern full-stack web application that connects communities through trusted services and quality products. Users can find local service providers, browse and purchase products, and build their reputation through reviews and ratings. The platform serves as a comprehensive marketplace for both services and products within local communities.
 
-**Platform Status**: Fully completed and production-ready! All features implemented including user authentication with sign-up/login, user dashboard for managing services/products, clickable service and product cards leading to detail pages, user profile pages with statistics, complete API with persistent PostgreSQL database storage, and modern responsive design throughout the platform.
+**Platform Status**: Fully completed and production-ready! All features implemented including user authentication with sign-up/login, user dashboard for managing services/products, clickable service and product cards leading to detail pages, user profile pages with statistics, complete API with persistent PostgreSQL database storage, modern responsive design throughout the platform, and fully functional messaging system for direct communication.
 
-**Recent Updates**: Enhanced services page with comprehensive filtering and sorting functionality. Users can now click on service categories (like Pool Cleaning) from the home page and be taken to a filtered services page with advanced sorting options by cost, reviews, ratings, and date. Fixed Select component bugs for stable category filtering.
+**Recent Updates**: Built comprehensive messaging system with real-time chat functionality. Users can now message service providers and product sellers directly from detail pages, view all conversations in a dedicated Messages page, and engage in real-time chat with message history and read receipts. System includes database schema for conversations and messages, complete API endpoints, and intuitive user interface.
 
 ## User Preferences
 
@@ -44,15 +44,19 @@ Preferred communication style: Simple, everyday language.
 - **Products**: Product marketplace with categories, conditions, and seller information
 - **Reviews**: Rating and review system for both services and products
 - **Categories**: Organized categorization for both services and products
+- **Conversations**: Direct messaging threads between users for services and products
+- **Messages**: Individual messages within conversations with read receipts and timestamps
 
 ### Frontend Pages & Components
 - **Authentication**: Complete sign-in/sign-up system with user registration
 - **Dashboard**: User management interface for services, products, and profile
-- **Detail Pages**: Individual service and product detail views with reviews
-- **Header/Footer**: Dynamic navigation with user authentication states
+- **Detail Pages**: Individual service and product detail views with reviews and messaging
+- **Messages**: Dedicated messaging interface with conversation list and real-time chat
+- **Header/Footer**: Dynamic navigation with user authentication states and messaging access
 - **Hero Section**: Tabbed search interface for services and products
 - **Service/Product Cards**: Clickable components linking to detail pages
 - **User Profile Pages**: Comprehensive user information with stats and listings
+- **Message Components**: MessageButton and MessagePreviewCard for initiating conversations
 - **UI Components**: Complete design system using Shadcn/ui
 
 ### Backend Storage Layer
