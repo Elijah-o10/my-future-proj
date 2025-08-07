@@ -55,7 +55,12 @@ export default function HeroSection() {
                     : "text-white/80 hover:text-white hover:bg-white/10"
                 }`}
                 style={activeTab === "services" ? { color: 'hsl(207, 69%, 22%)' } : {}}
-                onClick={() => setActiveTab("services")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setActiveTab("services");
+                }}
+                type="button"
               >
                 <i className="fas fa-wrench mr-3"></i>Services
               </button>
@@ -66,7 +71,12 @@ export default function HeroSection() {
                     : "text-white/80 hover:text-white hover:bg-white/10"
                 }`}
                 style={activeTab === "products" ? { color: 'hsl(207, 69%, 22%)' } : {}}
-                onClick={() => setActiveTab("products")}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setActiveTab("products");
+                }}
+                type="button"
               >
                 <i className="fas fa-shopping-bag mr-3"></i>Products
               </button>
