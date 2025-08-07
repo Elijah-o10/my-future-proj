@@ -105,75 +105,8 @@ export class DatabaseStorage implements IStorage {
         return; // Data already exists
       }
 
-      // Sample users with location data
-      const sampleUsers = [
-        {
-          username: "mike_pools",
-          email: "mike@poolcleaning.com",
-          password: "hashed_password",
-          firstName: "Mike",
-          lastName: "Johnson",
-          profileImage: null,
-          bio: "Professional pool cleaning specialist with 8+ years of experience. Licensed and insured.",
-          location: "Miami, FL",
-          latitude: 25.7617,
-          longitude: -80.1918,
-          phone: "(305) 555-0123",
-          isServiceProvider: true,
-          isVerified: true,
-        },
-        {
-          username: "sarah_walker",
-          email: "sarah@walkingservices.com",
-          password: "hashed_password",
-          firstName: "Sarah",
-          lastName: "Martinez",
-          profileImage: null,
-          bio: "Certified dog walker and pet sitter. Your furry friends are in good hands!",
-          location: "Austin, TX",
-          latitude: 30.2672,
-          longitude: -97.7431,
-          phone: "(512) 555-0156",
-          isServiceProvider: true,
-          isVerified: true,
-        },
-        {
-          username: "emma_clean",
-          email: "emma@cleaningpro.com",
-          password: "hashed_password",
-          firstName: "Emma",
-          lastName: "Wilson",
-          profileImage: null,
-          bio: "Professional house cleaning with eco-friendly products. Reliable and thorough service.",
-          location: "Seattle, WA",
-          latitude: 47.6062,
-          longitude: -122.3321,
-          phone: "(206) 555-0189",
-          isServiceProvider: true,
-          isVerified: true,
-        },
-        {
-          username: "alex_seller",
-          email: "alex@marketplace.com",
-          password: "hashed_password",
-          firstName: "Alex",
-          lastName: "Chen",
-          profileImage: null,
-          bio: "Tech enthusiast selling quality electronics and gadgets.",
-          location: "San Francisco, CA",
-          latitude: 37.7749,
-          longitude: -122.4194,
-          phone: "(415) 555-0234",
-          isServiceProvider: false,
-          isVerified: true,
-        }
-      ];
-
-      // Insert users
-      const insertedUsers = await db.insert(users).values(sampleUsers).returning();
-
-      // Sample service categories
-      const sampleServiceCategories = [
+      // Service categories
+      const serviceCategoriesData = [
         { name: "Pool Cleaning", icon: "fas fa-swimming-pool", description: "Pool maintenance and cleaning services" },
         { name: "Pet Care", icon: "fas fa-paw", description: "Dog walking, pet sitting, and grooming" },
         { name: "House Cleaning", icon: "fas fa-home", description: "Residential cleaning and maintenance" },
@@ -182,10 +115,10 @@ export class DatabaseStorage implements IStorage {
         { name: "Personal Training", icon: "fas fa-dumbbell", description: "Fitness coaching and training" }
       ];
 
-      await db.insert(serviceCategories).values(sampleServiceCategories);
+      await db.insert(serviceCategories).values(serviceCategoriesData);
 
-      // Sample product categories
-      const sampleProductCategories = [
+      // Product categories
+      const productCategoriesData = [
         { name: "Electronics", description: "Tech gadgets, phones, computers, and gaming" },
         { name: "Furniture", description: "Chairs, tables, sofas, and home furnishings" },
         { name: "Appliances", description: "Kitchen and household appliances" },
@@ -194,86 +127,9 @@ export class DatabaseStorage implements IStorage {
         { name: "Collectibles", description: "Antiques, art, and vintage items" }
       ];
 
-      await db.insert(productCategories).values(sampleProductCategories);
+      await db.insert(productCategories).values(productCategoriesData);
 
-      // Sample services with location data
-      const sampleServices = [
-        {
-          userId: insertedUsers[0].id,
-          categoryId: 1,
-          title: "Professional Pool Cleaning & Maintenance",
-          description: "Complete pool service including skimming, vacuuming, chemical balancing, and equipment inspection. Weekly or bi-weekly service available.",
-          startingPrice: "75.00",
-          location: "Miami, FL",
-          latitude: 25.7617,
-          longitude: -80.1918,
-          images: ["https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=400"],
-          qualifications: ["Licensed Pool Technician", "Insured", "8+ Years Experience"],
-          isActive: true,
-        },
-        {
-          userId: insertedUsers[1].id,
-          categoryId: 2,
-          title: "Reliable Dog Walking & Pet Sitting",
-          description: "Daily walks, pet sitting, and basic pet care. Flexible scheduling and emergency services available.",
-          startingPrice: "25.00",
-          location: "Austin, TX",
-          latitude: 30.2672,
-          longitude: -97.7431,
-          images: ["https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=400"],
-          qualifications: ["Pet First Aid Certified", "Bonded & Insured", "References Available"],
-          isActive: true,
-        },
-        {
-          userId: insertedUsers[2].id,
-          categoryId: 3,
-          title: "Eco-Friendly House Cleaning",
-          description: "Thorough house cleaning using environmentally safe products. Regular or one-time cleaning services.",
-          startingPrice: "120.00",
-          location: "Seattle, WA",
-          latitude: 47.6062,
-          longitude: -122.3321,
-          images: ["https://images.unsplash.com/photo-1558618666-8c1c1a5a1d5c?w=400"],
-          qualifications: ["Green Certified", "Background Checked", "5+ Years Experience"],
-          isActive: true,
-        }
-      ];
-
-      await db.insert(services).values(sampleServices);
-
-      // Sample products with location data
-      const sampleProducts = [
-        {
-          userId: insertedUsers[3].id,
-          categoryId: 1,
-          title: "MacBook Pro 16-inch (2023)",
-          description: "Like-new MacBook Pro with M2 Pro chip, 16GB RAM, 512GB SSD. Original box and charger included.",
-          price: "2200.00",
-          condition: "like-new",
-          location: "San Francisco, CA",
-          latitude: 37.7749,
-          longitude: -122.4194,
-          images: ["https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400"],
-          isActive: true,
-        },
-        {
-          userId: insertedUsers[3].id,
-          categoryId: 1,
-          title: "iPhone 14 Pro - Space Black",
-          description: "Excellent condition iPhone 14 Pro 128GB in Space Black. Screen protector applied since day one.",
-          price: "850.00",
-          condition: "used",
-          location: "San Francisco, CA",
-          latitude: 37.7749,
-          longitude: -122.4194,
-          images: ["https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400"],
-          isActive: true,
-        }
-      ];
-
-      await db.insert(products).values(sampleProducts);
-
-      console.log("Sample data initialized successfully");
+      console.log("Categories initialized successfully");
     } catch (error) {
       console.error("Failed to initialize sample data:", error);
     }
