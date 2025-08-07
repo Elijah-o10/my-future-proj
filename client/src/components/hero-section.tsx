@@ -105,7 +105,7 @@ export default function HeroSection() {
                   <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-slate-700 mb-2">What are you looking for?</label>
                     <Input
-                      placeholder="Search products, brands, categories"
+                      placeholder="e.g., MacBook, vintage furniture, workout equipment"
                       value={productQuery}
                       onChange={(e) => setProductQuery(e.target.value)}
                       onKeyPress={(e) => e.key === "Enter" && handleSearchProducts()}
@@ -120,11 +120,11 @@ export default function HeroSection() {
                       <SelectContent>
                         <SelectItem value="">All Categories</SelectItem>
                         <SelectItem value="1">Electronics</SelectItem>
-                        <SelectItem value="2">Home & Garden</SelectItem>
-                        <SelectItem value="3">Clothing</SelectItem>
-                        <SelectItem value="4">Sports & Recreation</SelectItem>
-                        <SelectItem value="5">Books & Media</SelectItem>
-                        <SelectItem value="6">Automotive</SelectItem>
+                        <SelectItem value="2">Furniture</SelectItem>
+                        <SelectItem value="3">Appliances</SelectItem>
+                        <SelectItem value="4">Clothing</SelectItem>
+                        <SelectItem value="5">Sports & Fitness</SelectItem>
+                        <SelectItem value="6">Collectibles</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
