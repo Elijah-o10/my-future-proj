@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import logoImage from "@assets/Screenshot 2025-08-06 235300_1754549599860.png";
 
 export default function Header() {
   const [location] = useLocation();
@@ -52,7 +53,7 @@ export default function Header() {
             <div className="flex-shrink-0">
               <Link href="/">
                 <img 
-                  src="/attached_assets/Screenshot 2025-08-06 235300_1754549599860.png" 
+                  src={logoImage} 
                   alt="The Neighborhood" 
                   className="h-12 w-auto cursor-pointer"
                 />
