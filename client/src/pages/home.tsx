@@ -216,10 +216,12 @@ export default function Home() {
                 </div>
               </div>
               <div className="text-center lg:text-right">
-                <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-colors inline-flex items-center">
-                  Get Started Today
-                  <i className="fas fa-arrow-right ml-2"></i>
-                </button>
+                <Link href="/auth?tab=register">
+                  <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-colors inline-flex items-center">
+                    Get Started Today
+                    <i className="fas fa-arrow-right ml-2"></i>
+                  </button>
+                </Link>
                 <p className="text-sm text-slate-600 mt-3">Free to join • No monthly fees</p>
               </div>
             </div>
