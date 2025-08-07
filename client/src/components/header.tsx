@@ -35,7 +35,7 @@ export default function Header() {
           <div className="flex items-center">
             <div className="flex-shrink-0">
               <Link href="/">
-                <h1 className="gradient-text cursor-pointer font-bold text-left bg-[#000000] text-[30px]">The Neighborhood</h1>
+                <h1 className="gradient-text cursor-pointer font-bold text-left text-[30px] bg-[#2a2c3700]">The Neighborhood</h1>
               </Link>
             </div>
           </div>
