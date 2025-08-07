@@ -34,7 +34,6 @@ export default function UserProfileCard({ userId }: UserProfileCardProps) {
     );
   }
 
-  const userImage = user.profileImage || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=300&h=300&fit=crop&crop=face`;
   const rating = parseFloat(user.rating || "0");
 
   // Mock qualifications based on user data
@@ -51,11 +50,19 @@ export default function UserProfileCard({ userId }: UserProfileCardProps) {
 
   return (
     <div className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow border border-slate-200 p-6">
-      <img
-        src={userImage}
-        alt={`${user.firstName} ${user.lastName}`}
-        className="w-20 h-20 rounded-full object-cover mx-auto mb-4"
-      />
+      <div className="w-20 h-20 rounded-full bg-slate-900 flex items-center justify-center mx-auto mb-4">
+        {user.profileImage ? (
+          <img
+            src={user.profileImage}
+            alt={`${user.firstName} ${user.lastName}`}
+            className="w-20 h-20 rounded-full object-cover"
+          />
+        ) : (
+          <span className="text-white text-xl font-medium">
+            {user.firstName?.charAt(0)?.toUpperCase()}{user.lastName?.charAt(0)?.toUpperCase()}
+          </span>
+        )}
+      </div>
       <h3 className="text-lg font-semibold text-slate-900 text-center mb-2">
         {user.firstName} {user.lastName}
       </h3>

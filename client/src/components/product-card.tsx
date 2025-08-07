@@ -8,7 +8,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
   const defaultImage = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=600&fit=crop";
   const productImage = product.images?.[0] || defaultImage;
-  const userImage = product.user.profileImage || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face`;
+  // Remove this line as we'll handle the avatar display differently
 
   const getConditionBadgeColor = (condition: string) => {
     switch (condition) {
@@ -51,15 +51,25 @@ export default function ProductCard({ product }: ProductCardProps) {
         <p className="text-slate-600 mb-4 line-clamp-2 leading-relaxed">{product.description}</p>
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <img
-                src={userImage}
-                alt={`${product.user.firstName} ${product.user.lastName}`}
-                className="w-8 h-8 rounded-full object-cover mr-3 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition-all"
+              <div 
+                className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center mr-3 cursor-pointer hover:ring-2 hover:ring-emerald-500 transition-all"
                 onClick={(e) => {
                   e.stopPropagation();
                   window.location.href = `/profile/${product.user.id}`;
                 }}
-              />
+              >
+                {product.user.profileImage ? (
+                  <img
+                    src={product.user.profileImage}
+                    alt={`${product.user.firstName} ${product.user.lastName}`}
+                    className="w-8 h-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="text-white text-xs font-medium">
+                    {product.user.firstName?.charAt(0)?.toUpperCase()}{product.user.lastName?.charAt(0)?.toUpperCase()}
+                  </span>
+                )}
+              </div>
               <div>
                 <span className="text-sm text-slate-600 font-medium">
                   {product.user.firstName} {product.user.lastName.charAt(0)}.

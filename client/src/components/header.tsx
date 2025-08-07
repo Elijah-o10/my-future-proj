@@ -96,11 +96,19 @@ export default function Header() {
                 </Link>
                 <Link href={`/profile/${currentUser.id}`}>
                   <div className="flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity">
-                    <img
-                      src={currentUser.profileImage || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"}
-                      alt={currentUser.firstName}
-                      className="w-8 h-8 rounded-full object-cover"
-                    />
+                    <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center">
+                      {currentUser.profileImage ? (
+                        <img
+                          src={currentUser.profileImage}
+                          alt={currentUser.firstName}
+                          className="w-8 h-8 rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-white text-sm font-medium">
+                          {currentUser.firstName?.charAt(0)?.toUpperCase() || "U"}
+                        </span>
+                      )}
+                    </div>
                     <span className="text-slate-700 font-medium">
                       {currentUser.firstName}
                     </span>

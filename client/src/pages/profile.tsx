@@ -78,11 +78,19 @@ export default function Profile() {
         {/* Profile Header */}
         <div className="bg-white rounded-xl shadow-sm p-8 border border-slate-200 mb-8">
           <div className="flex items-center space-x-6 mb-6">
-            <img
-              src={user.profileImage || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face`}
-              alt={`${user.firstName} ${user.lastName}`}
-              className="w-24 h-24 rounded-full object-cover"
-            />
+            <div className="w-24 h-24 rounded-full bg-slate-900 flex items-center justify-center">
+              {user.profileImage ? (
+                <img
+                  src={user.profileImage}
+                  alt={`${user.firstName} ${user.lastName}`}
+                  className="w-24 h-24 rounded-full object-cover"
+                />
+              ) : (
+                <span className="text-white text-2xl font-medium">
+                  {user.firstName?.charAt(0)?.toUpperCase()}{user.lastName?.charAt(0)?.toUpperCase()}
+                </span>
+              )}
+            </div>
             <div className="flex-1">
               <h1 className="text-3xl font-bold text-slate-900 mb-2">
                 {user.firstName} {user.lastName}

@@ -163,11 +163,19 @@ export default function ProductDetail() {
               <CardContent>
                 <Link href={`/profile/${product.user.id}`}>
                   <div className="flex items-center space-x-4 hover:bg-slate-50 rounded-lg p-4 -m-4 transition-colors">
-                    <img
-                      src={product.user.profileImage || "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"}
-                      alt={`${product.user.firstName} ${product.user.lastName}`}
-                      className="w-16 h-16 rounded-full object-cover"
-                    />
+                    <div className="w-16 h-16 rounded-full bg-slate-900 flex items-center justify-center">
+                      {product.user.profileImage ? (
+                        <img
+                          src={product.user.profileImage}
+                          alt={`${product.user.firstName} ${product.user.lastName}`}
+                          className="w-16 h-16 rounded-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-white text-lg font-medium">
+                          {product.user.firstName?.charAt(0)?.toUpperCase()}{product.user.lastName?.charAt(0)?.toUpperCase()}
+                        </span>
+                      )}
+                    </div>
                     <div className="flex-1">
                       <h3 className="font-semibold text-slate-900">
                         {product.user.firstName} {product.user.lastName}

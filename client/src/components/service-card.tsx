@@ -8,7 +8,7 @@ interface ServiceCardProps {
 export default function ServiceCard({ service }: ServiceCardProps) {
   const defaultImage = "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=800&h=400&fit=crop";
   const serviceImage = service.images?.[0] || defaultImage;
-  const userImage = service.user.profileImage || `https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face`;
+  // Remove this line as we'll handle the avatar display differently
 
   return (
     <Link href={`/service/${service.id}`}>
@@ -25,15 +25,25 @@ export default function ServiceCard({ service }: ServiceCardProps) {
         </div>
       <div className="p-6">
         <div className="flex items-center mb-4">
-          <img
-            src={userImage}
-            alt={`${service.user.firstName} ${service.user.lastName}`}
-            className="w-14 h-14 rounded-full object-cover mr-4 cursor-pointer hover:ring-4 hover:ring-purple-200 transition-all"
+          <div 
+            className="w-14 h-14 rounded-full bg-slate-900 flex items-center justify-center mr-4 cursor-pointer hover:ring-4 hover:ring-purple-200 transition-all"
             onClick={(e) => {
               e.stopPropagation();
               window.location.href = `/profile/${service.user.id}`;
             }}
-          />
+          >
+            {service.user.profileImage ? (
+              <img
+                src={service.user.profileImage}
+                alt={`${service.user.firstName} ${service.user.lastName}`}
+                className="w-14 h-14 rounded-full object-cover"
+              />
+            ) : (
+              <span className="text-white text-lg font-medium">
+                {service.user.firstName?.charAt(0)?.toUpperCase()}{service.user.lastName?.charAt(0)?.toUpperCase()}
+              </span>
+            )}
+          </div>
           <div>
             <h4 className="font-bold text-slate-900 text-lg group-hover:text-purple-700 transition-colors">{service.title}</h4>
             <div className="flex items-center mt-1">
