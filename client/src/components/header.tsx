@@ -21,11 +21,26 @@ export default function Header() {
     return false;
   };
 
+  const handleLinkClick = (path: string, isScroll?: boolean) => {
+    if (isScroll) {
+      // Navigate to home first if not already there
+      if (location !== "/") {
+        window.location.href = "/#how-it-works";
+        return;
+      }
+      // Smooth scroll to the section
+      const element = document.getElementById("how-it-works");
+      if (element) {
+        element.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  };
+
   const navLinks = [
     { path: "/services", label: "Services" },
     { path: "/marketplace", label: "Marketplace" },
     { path: "/messages", label: "Messages" },
-    { path: "/#how-it-works", label: "How it Works" },
+    { path: "#how-it-works", label: "How it Works", isScroll: true },
     { path: "/nearby", label: "About Creator" },
   ];
 
@@ -43,15 +58,25 @@ export default function Header() {
           
           <nav className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => (
-              <Link key={link.path} href={link.path}>
-                <span className={`font-semibold transition-colors cursor-pointer ${
-                  isActiveLink(link.path)
-                    ? "text-purple-600"
-                    : "text-slate-700 hover:text-purple-600"
-                }`}>
+              link.isScroll ? (
+                <span
+                  key={link.path}
+                  onClick={() => handleLinkClick(link.path, link.isScroll)}
+                  className="font-semibold transition-colors cursor-pointer text-slate-700 hover:text-purple-600"
+                >
                   {link.label}
                 </span>
-              </Link>
+              ) : (
+                <Link key={link.path} href={link.path}>
+                  <span className={`font-semibold transition-colors cursor-pointer ${
+                    isActiveLink(link.path)
+                      ? "text-purple-600"
+                      : "text-slate-700 hover:text-purple-600"
+                  }`}>
+                    {link.label}
+                  </span>
+                </Link>
+              )
             ))}
           </nav>
 
@@ -104,18 +129,31 @@ export default function Header() {
               <SheetContent side="right" className="w-[300px] sm:w-[400px]">
                 <nav className="flex flex-col space-y-4 mt-8">
                   {navLinks.map((link) => (
-                    <Link key={link.path} href={link.path}>
+                    link.isScroll ? (
                       <span
-                        className={`font-medium transition-colors py-2 cursor-pointer block ${
-                          isActiveLink(link.path)
-                            ? "text-blue-600"
-                            : "text-slate-600 hover:text-slate-900"
-                        }`}
-                        onClick={() => setIsOpen(false)}
+                        key={link.path}
+                        onClick={() => {
+                          handleLinkClick(link.path, link.isScroll);
+                          setIsOpen(false);
+                        }}
+                        className="font-medium transition-colors py-2 cursor-pointer block text-slate-600 hover:text-slate-900"
                       >
                         {link.label}
                       </span>
-                    </Link>
+                    ) : (
+                      <Link key={link.path} href={link.path}>
+                        <span
+                          className={`font-medium transition-colors py-2 cursor-pointer block ${
+                            isActiveLink(link.path)
+                              ? "text-blue-600"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                          onClick={() => setIsOpen(false)}
+                        >
+                          {link.label}
+                        </span>
+                      </Link>
+                    )
                   ))}
                   <div className="pt-4 border-t space-y-2">
                     {currentUser ? (
