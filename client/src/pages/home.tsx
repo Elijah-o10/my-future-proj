@@ -166,32 +166,32 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-20">
             <h2 className="text-4xl font-bold gradient-text mb-6">How ServiceMarket Works</h2>
-            <p className="text-xl text-slate-600">Simple steps to connect with services and find great products</p>
+            <p className="text-xl text-slate-600">Your local community marketplace for trusted services and quality products</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             <div className="text-center">
               <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                <i className="fas fa-search text-2xl text-blue-600"></i>
+                <i className="fas fa-map-marker-alt text-2xl text-blue-600"></i>
               </div>
-              <h3 className="text-xl font-semibold text-slate-900 mb-4">1. Search & Browse</h3>
-              <p className="text-slate-600">Find exactly what you need with our powerful search and filtering tools. Browse services by category or discover unique products from local sellers.</p>
+              <h3 className="text-xl font-semibold text-slate-900 mb-4">1. Local Focus</h3>
+              <p className="text-slate-600">ServiceMarket connects you with trusted service providers and sellers in your local area. From pool cleaning and house maintenance to unique products and essentials - find everything you need nearby.</p>
             </div>
 
             <div className="text-center">
               <div className="bg-emerald-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                <i className="fas fa-user-check text-2xl text-emerald-600"></i>
+                <i className="fas fa-shield-alt text-2xl text-emerald-600"></i>
               </div>
-              <h3 className="text-xl font-semibold text-slate-900 mb-4">2. Review & Choose</h3>
-              <p className="text-slate-600">Check profiles, reviews, and qualifications to make informed decisions. Our verified community ensures quality and trustworthiness.</p>
+              <h3 className="text-xl font-semibold text-slate-900 mb-4">2. Trust & Safety</h3>
+              <p className="text-slate-600">Every user has a detailed profile with verified reviews, ratings, and qualifications. Our community-driven reputation system helps you make confident decisions based on real experiences.</p>
             </div>
 
             <div className="text-center">
               <div className="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                <i className="fas fa-handshake text-2xl text-purple-600"></i>
+                <i className="fas fa-comments text-2xl text-purple-600"></i>
               </div>
-              <h3 className="text-xl font-semibold text-slate-900 mb-4">3. Connect & Complete</h3>
-              <p className="text-slate-600">Message directly with service providers or sellers. Complete your transaction with confidence using our secure platform.</p>
+              <h3 className="text-xl font-semibold text-slate-900 mb-4">3. Direct Communication</h3>
+              <p className="text-slate-600">Built-in messaging system lets you communicate directly with service providers and sellers. Discuss details, ask questions, and coordinate everything seamlessly within the platform.</p>
             </div>
           </div>
 
