@@ -25,7 +25,7 @@ export default function Nearby() {
   const [productCondition, setProductCondition] = useState("");
 
   // Query for nearby services
-  const { data: nearbyServices, isLoading: servicesLoading } = useQuery<ServiceWithDetails[]>({
+  const { data: nearbyServices, isLoading: servicesLoading, error: servicesError } = useQuery<ServiceWithDetails[]>({
     queryKey: ["/api/services/nearby", location?.latitude, location?.longitude, radius, serviceCategory, serviceSearch],
     enabled: !!location?.latitude && !!location?.longitude,
     queryFn: async () => {
@@ -39,13 +39,17 @@ export default function Nearby() {
       if (serviceSearch) params.set("search", serviceSearch);
       
       const response = await fetch(`/api/services/nearby?${params}`);
-      if (!response.ok) throw new Error("Failed to fetch nearby services");
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Services fetch error:", response.status, errorText);
+        throw new Error(`Failed to fetch nearby services: ${response.status}`);
+      }
       return response.json();
     },
   });
 
   // Query for nearby products
-  const { data: nearbyProducts, isLoading: productsLoading } = useQuery<ProductWithDetails[]>({
+  const { data: nearbyProducts, isLoading: productsLoading, error: productsError } = useQuery<ProductWithDetails[]>({
     queryKey: ["/api/products/nearby", location?.latitude, location?.longitude, radius, productCategory, productCondition, productSearch],
     enabled: !!location?.latitude && !!location?.longitude,
     queryFn: async () => {
@@ -60,7 +64,11 @@ export default function Nearby() {
       if (productSearch) params.set("search", productSearch);
       
       const response = await fetch(`/api/products/nearby?${params}`);
-      if (!response.ok) throw new Error("Failed to fetch nearby products");
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Products fetch error:", response.status, errorText);
+        throw new Error(`Failed to fetch nearby products: ${response.status}`);
+      }
       return response.json();
     },
   });
@@ -100,6 +108,69 @@ export default function Nearby() {
                 <p className="text-sm text-slate-600">We need your location to show nearby services and products</p>
               </div>
               <LocationDetector onLocationUpdate={updateLocation} />
+              
+              {/* Test locations for debugging */}
+              <div className="mt-6 pt-4 border-t border-slate-200">
+                <p className="text-xs text-slate-500 mb-3">Or try these test locations:</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateLocation({
+                      latitude: 25.7617,
+                      longitude: -80.1918,
+                      address: "Miami, FL",
+                      city: "Miami",
+                      state: "FL"
+                    })}
+                    className="text-xs"
+                  >
+                    Miami, FL
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateLocation({
+                      latitude: 37.7749,
+                      longitude: -122.4194,
+                      address: "San Francisco, CA",
+                      city: "San Francisco",
+                      state: "CA"
+                    })}
+                    className="text-xs"
+                  >
+                    San Francisco, CA
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateLocation({
+                      latitude: 30.2672,
+                      longitude: -97.7431,
+                      address: "Austin, TX",
+                      city: "Austin",
+                      state: "TX"
+                    })}
+                    className="text-xs"
+                  >
+                    Austin, TX
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => updateLocation({
+                      latitude: 47.6062,
+                      longitude: -122.3321,
+                      address: "Seattle, WA",
+                      city: "Seattle",
+                      state: "WA"
+                    })}
+                    className="text-xs"
+                  >
+                    Seattle, WA
+                  </Button>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="max-w-4xl mx-auto">
@@ -228,7 +299,23 @@ export default function Nearby() {
                   </h2>
                 </div>
 
-                {servicesLoading ? (
+                {servicesError ? (
+                  <div className="text-center py-12">
+                    <div className="text-red-500 mb-4">
+                      <i className="fas fa-exclamation-triangle text-4xl"></i>
+                    </div>
+                    <h3 className="text-xl font-semibold text-slate-900 mb-2">Error loading services</h3>
+                    <p className="text-slate-600 mb-4">
+                      {servicesError.message || "Unable to load nearby services"}
+                    </p>
+                    <Button
+                      onClick={() => window.location.reload()}
+                      style={{ background: 'hsl(180, 58%, 51%)', color: 'white' }}
+                    >
+                      Try again
+                    </Button>
+                  </div>
+                ) : servicesLoading ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {Array.from({ length: 6 }).map((_, i) => (
                       <div key={i} className="card-hover p-6">
@@ -274,7 +361,23 @@ export default function Nearby() {
                   </h2>
                 </div>
 
-                {productsLoading ? (
+                {productsError ? (
+                  <div className="text-center py-12">
+                    <div className="text-red-500 mb-4">
+                      <i className="fas fa-exclamation-triangle text-4xl"></i>
+                    </div>
+                    <h3 className="text-xl font-semibold text-slate-900 mb-2">Error loading products</h3>
+                    <p className="text-slate-600 mb-4">
+                      {productsError.message || "Unable to load nearby products"}
+                    </p>
+                    <Button
+                      onClick={() => window.location.reload()}
+                      style={{ background: 'hsl(180, 58%, 51%)', color: 'white' }}
+                    >
+                      Try again
+                    </Button>
+                  </div>
+                ) : productsLoading ? (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {Array.from({ length: 8 }).map((_, i) => (
                       <div key={i} className="card-hover p-4">
