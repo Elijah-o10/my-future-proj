@@ -178,12 +178,12 @@ export class DatabaseStorage implements IStorage {
 
       // Sample product categories
       const sampleProductCategories = [
-        { name: "Electronics", description: "Computers, phones, and gadgets" },
-        { name: "Home & Garden", description: "Furniture, appliances, and outdoor items" },
-        { name: "Clothing", description: "Fashion and accessories" },
-        { name: "Sports & Recreation", description: "Exercise equipment and outdoor gear" },
-        { name: "Books & Media", description: "Books, movies, and music" },
-        { name: "Automotive", description: "Car parts and accessories" }
+        { name: "Electronics", description: "Tech gadgets, phones, computers, and gaming" },
+        { name: "Furniture", description: "Chairs, tables, sofas, and home furnishings" },
+        { name: "Appliances", description: "Kitchen and household appliances" },
+        { name: "Clothing", description: "Fashion, shoes, and accessories" },
+        { name: "Sports & Fitness", description: "Exercise equipment and sporting goods" },
+        { name: "Collectibles", description: "Antiques, art, and vintage items" }
       ];
 
       await db.insert(productCategories).values(sampleProductCategories);
