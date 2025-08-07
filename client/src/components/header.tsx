@@ -42,7 +42,7 @@ export default function Header() {
     { path: "/marketplace", label: "Marketplace" },
     { path: "/messages", label: "Messages" },
     { path: "#how-it-works", label: "How it Works", isScroll: true },
-    { path: "/nearby", label: "About Creator" },
+    { path: "/help", label: "Help" },
   ];
 
   return (

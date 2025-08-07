@@ -17,6 +17,7 @@ import Nearby from "./pages/nearby";
 import AboutCreator from "./pages/about-creator";
 import Messages from "./pages/messages";
 import Chat from "./pages/chat";
+import Help from "./pages/help";
 
 function Router() {
   return (
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/services" component={Services} />
       <Route path="/nearby" component={AboutCreator} />
+      <Route path="/help" component={Help} />
       <Route path="/messages" component={Messages} />
       <Route path="/messages/:conversationId" component={Chat} />
       <Route path="/service/:id" component={ServiceDetail} />
