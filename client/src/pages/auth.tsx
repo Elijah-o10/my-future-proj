@@ -146,7 +146,7 @@ export default function Auth() {
       <div className="max-w-md mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <Card className="card-hover">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-bold gradient-text">Welcome to ServiceMarket</CardTitle>
+            <CardTitle className="text-2xl font-bold gradient-text">Welcome to The Neighborhood</CardTitle>
             <CardDescription>Connect with local services and marketplace</CardDescription>
           </CardHeader>
           <CardContent>

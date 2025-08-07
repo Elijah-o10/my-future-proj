@@ -165,7 +165,7 @@ export default function Home() {
       <section id="how-it-works" className="py-20 bg-white/80 backdrop-blur-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-20">
-            <h2 className="text-4xl font-bold gradient-text mb-6">How ServiceMarket Works</h2>
+            <h2 className="text-4xl font-bold gradient-text mb-6">How The Neighborhood Works</h2>
             <p className="text-xl text-slate-600">Your local community marketplace for trusted services and quality products</p>
           </div>
 
@@ -175,7 +175,7 @@ export default function Home() {
                 <i className="fas fa-map-marker-alt text-2xl text-blue-600"></i>
               </div>
               <h3 className="text-xl font-semibold text-slate-900 mb-4">1. Local Focus</h3>
-              <p className="text-slate-600">ServiceMarket connects you with trusted service providers and sellers in your local area. From pool cleaning and house maintenance to unique products and essentials - find everything you need nearby.</p>
+              <p className="text-slate-600">The Neighborhood connects you with trusted service providers and sellers in your local area. From pool cleaning and house maintenance to unique products and essentials - find everything you need nearby.</p>
             </div>
 
             <div className="text-center">
@@ -199,7 +199,7 @@ export default function Home() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
               <div>
                 <h3 className="text-2xl font-bold text-slate-900 mb-4">Join Our Community</h3>
-                <p className="text-slate-600 mb-6">Whether you're offering services, selling products, or looking for both - ServiceMarket makes it easy to connect with your local community.</p>
+                <p className="text-slate-600 mb-6">Whether you're offering services, selling products, or looking for both - The Neighborhood makes it easy to connect with your local community.</p>
                 <div className="space-y-3">
                   <div className="flex items-center">
                     <i className="fas fa-check-circle text-emerald-500 mr-3"></i>

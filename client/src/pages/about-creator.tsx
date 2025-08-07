@@ -15,7 +15,7 @@ export default function AboutCreator() {
             About the Creator
           </h1>
           <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Meet the developer behind ServiceMarket - a platform built to connect communities through trusted services and quality products.
+            Meet the developer behind The Neighborhood - a platform built to connect communities through trusted services and quality products.
           </p>
         </div>
 
@@ -86,7 +86,7 @@ export default function AboutCreator() {
                   [Add your personal description here - your background, interests, what drives you to build applications like ServiceMarket, your development journey, etc.]
                 </p>
                 <p className="text-gray-700 leading-relaxed">
-                  ServiceMarket was built with the vision of creating stronger community connections through trusted local services and marketplace transactions. The platform combines modern web technologies with user-centered design to deliver an intuitive and reliable experience.
+                  The Neighborhood was built with the vision of creating stronger community connections through trusted local services and marketplace transactions. The platform combines modern web technologies with user-centered design to deliver an intuitive and reliable experience.
                 </p>
               </CardContent>
             </Card>
@@ -128,7 +128,7 @@ export default function AboutCreator() {
               <CardContent>
                 <div className="space-y-4">
                   <div>
-                    <h4 className="font-semibold text-gray-900 mb-2">ServiceMarket Features</h4>
+                    <h4 className="font-semibold text-gray-900 mb-2">The Neighborhood Features</h4>
                     <ul className="text-gray-700 space-y-1">
                       <li>• Local service provider marketplace</li>
                       <li>• Product buying and selling platform</li>
