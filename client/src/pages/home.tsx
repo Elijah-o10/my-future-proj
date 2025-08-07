@@ -43,12 +43,12 @@ export default function Home() {
           </div>
 
           {/* Service Categories */}
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
             {serviceCategories?.map((category) => (
               <Link key={category.id} href={`/services?categoryId=${category.id}`}>
-                <div className="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer text-center">
-                  <i className={`${category.icon} text-3xl mb-3`} style={{ color: 'hsl(207, 69%, 22%)' /* Deep Blue */ }}></i>
-                  <h3 className="font-medium text-slate-900">{category.name}</h3>
+                <div className="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow cursor-pointer text-center min-h-[100px] flex flex-col justify-center">
+                  <i className={`${category.icon} text-3xl mb-2`} style={{ color: 'hsl(207, 69%, 22%)' /* Deep Blue */ }}></i>
+                  <h3 className="font-medium text-slate-900 text-sm leading-tight">{category.name}</h3>
                 </div>
               </Link>
             ))}
@@ -91,7 +91,7 @@ export default function Home() {
           </div>
 
           {/* Product Categories */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
+          <div className="flex flex-wrap justify-center gap-3 mb-12 px-4">
             <Link href="/marketplace">
               <button 
                 className="px-4 py-2 rounded-full font-medium transition-colors" 
