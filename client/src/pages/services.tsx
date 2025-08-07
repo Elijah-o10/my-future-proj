@@ -14,7 +14,7 @@ export default function Services() {
   const [location] = useLocation();
   const [search, setSearch] = useState("");
   const [locationFilter, setLocationFilter] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("newest");
 
   const { data: serviceCategories } = useQuery<ServiceCategory[]>({

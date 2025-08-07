@@ -13,8 +13,8 @@ import { useLocation } from "wouter";
 export default function Marketplace() {
   const [location] = useLocation();
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("");
-  const [selectedCondition, setSelectedCondition] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [selectedCondition, setSelectedCondition] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("newest");
 
   const { data: productCategories } = useQuery<ProductCategory[]>({
