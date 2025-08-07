@@ -28,7 +28,7 @@ export default function HeroSection() {
   const handleSearchProducts = () => {
     const params = new URLSearchParams();
     if (productQuery) params.set("search", productQuery);
-    if (productCategory) params.set("category", productCategory);
+    if (productCategory && productCategory !== "all") params.set("category", productCategory);
     setLocation(`/marketplace?${params.toString()}`);
   };
 
@@ -134,7 +134,7 @@ export default function HeroSection() {
                         <SelectValue placeholder="All Categories" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">All Categories</SelectItem>
+                        <SelectItem value="all">All Categories</SelectItem>
                         <SelectItem value="1">Electronics</SelectItem>
                         <SelectItem value="2">Furniture</SelectItem>
                         <SelectItem value="3">Appliances</SelectItem>
