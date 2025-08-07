@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { apiRequest } from "@/lib/queryClient";
+import Header from "../components/header";
+import Footer from "../components/footer";
 
 // Mock current user ID for now
 const CURRENT_USER_ID = 1;
@@ -80,38 +82,47 @@ export default function Chat() {
 
   if (!conversationId) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
-          <CardContent className="p-12 text-center">
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">
-              Conversation not found
-            </h3>
-            <Link href="/messages">
-              <Button className="bg-gradient-to-r from-purple-600 to-pink-600 text-white">
-                Back to Messages
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+            <CardContent className="p-12 text-center">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Conversation not found
+              </h3>
+              <Link href="/messages">
+                <Button className="bg-gradient-to-r from-purple-600 to-pink-600 text-white">
+                  Back to Messages
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+        <Footer />
       </div>
     );
   }
 
   if (messagesLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center h-64">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto"></div>
-            <p className="text-gray-600 mt-4">Loading conversation...</p>
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          <div className="flex items-center justify-center h-64">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto"></div>
+              <p className="text-gray-600 mt-4">Loading conversation...</p>
+            </div>
           </div>
         </div>
+        <Footer />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
+      <Header />
       <div className="container mx-auto px-4 py-4">
         <div className="max-w-4xl mx-auto h-[calc(100vh-2rem)] flex flex-col">
           {/* Chat Header */}
@@ -220,6 +231,7 @@ export default function Chat() {
           </Card>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }
