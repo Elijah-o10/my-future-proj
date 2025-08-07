@@ -62,6 +62,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/services/nearby", async (req, res) => {
+
+    try {
+      const { latitude, longitude, radius = 50, categoryId, search } = req.query;
+      
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+      
+      const lat = parseFloat(latitude as string);
+      const lon = parseFloat(longitude as string);
+      const radiusKm = parseFloat(radius as string);
+      
+      if (isNaN(lat) || isNaN(lon) || isNaN(radiusKm)) {
+        return res.status(400).json({ message: "Invalid coordinates or radius" });
+      }
+      
+      const filters = {
+        categoryId: categoryId ? parseInt(categoryId as string) : undefined,
+        search: search as string,
+      };
+      
+      const services = await storage.getNearbyServices(lat, lon, radiusKm, filters);
+      res.json(services);
+    } catch (error) {
+      console.error("Error getting nearby services:", error);
+      res.status(500).json({ message: "Failed to get nearby services", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  app.get("/api/products/nearby", async (req, res) => {
+
+    try {
+      const { latitude, longitude, radius = 50, categoryId, condition, search } = req.query;
+      
+      if (!latitude || !longitude) {
+        return res.status(400).json({ message: "Latitude and longitude are required" });
+      }
+      
+      const lat = parseFloat(latitude as string);
+      const lon = parseFloat(longitude as string);
+      const radiusKm = parseFloat(radius as string);
+      
+      if (isNaN(lat) || isNaN(lon) || isNaN(radiusKm)) {
+        return res.status(400).json({ message: "Invalid coordinates or radius" });
+      }
+      
+      const filters = {
+        categoryId: categoryId ? parseInt(categoryId as string) : undefined,
+        condition: condition as string,
+        search: search as string,
+      };
+      
+      const products = await storage.getNearbyProducts(lat, lon, radiusKm, filters);
+      res.json(products);
+    } catch (error) {
+      console.error("Error getting nearby products:", error);
+      res.status(500).json({ message: "Failed to get nearby products", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  // Regular service routes
   app.get("/api/services/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
@@ -197,66 +259,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(review);
     } catch (error) {
       res.status(400).json({ message: "Invalid review data" });
-    }
-  });
-
-  // Location-based API routes
-  app.get("/api/services/nearby", async (req, res) => {
-    try {
-      const { latitude, longitude, radius = 50, categoryId, search } = req.query;
-      
-      if (!latitude || !longitude) {
-        return res.status(400).json({ message: "Latitude and longitude are required" });
-      }
-      
-      const lat = parseFloat(latitude as string);
-      const lon = parseFloat(longitude as string);
-      const radiusKm = parseFloat(radius as string);
-      
-      if (isNaN(lat) || isNaN(lon) || isNaN(radiusKm)) {
-        return res.status(400).json({ message: "Invalid coordinates or radius" });
-      }
-      
-      const filters = {
-        categoryId: categoryId ? parseInt(categoryId as string) : undefined,
-        search: search as string,
-      };
-      
-      const services = await storage.getNearbyServices(lat, lon, radiusKm, filters);
-      res.json(services);
-    } catch (error) {
-      console.error("Error getting nearby services:", error);
-      res.status(500).json({ message: "Failed to get nearby services", error: error instanceof Error ? error.message : String(error) });
-    }
-  });
-
-  app.get("/api/products/nearby", async (req, res) => {
-    try {
-      const { latitude, longitude, radius = 50, categoryId, condition, search } = req.query;
-      
-      if (!latitude || !longitude) {
-        return res.status(400).json({ message: "Latitude and longitude are required" });
-      }
-      
-      const lat = parseFloat(latitude as string);
-      const lon = parseFloat(longitude as string);
-      const radiusKm = parseFloat(radius as string);
-      
-      if (isNaN(lat) || isNaN(lon) || isNaN(radiusKm)) {
-        return res.status(400).json({ message: "Invalid coordinates or radius" });
-      }
-      
-      const filters = {
-        categoryId: categoryId ? parseInt(categoryId as string) : undefined,
-        condition: condition as string,
-        search: search as string,
-      };
-      
-      const products = await storage.getNearbyProducts(lat, lon, radiusKm, filters);
-      res.json(products);
-    } catch (error) {
-      console.error("Error getting nearby products:", error);
-      res.status(500).json({ message: "Failed to get nearby products", error: error instanceof Error ? error.message : String(error) });
     }
   });
 

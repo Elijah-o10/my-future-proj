@@ -310,7 +310,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getServices(filters?: { categoryId?: number; location?: string; search?: string }): Promise<ServiceWithDetails[]> {
-    let query = db
+    // Build the conditions array
+    const conditions = [];
+    
+    if (filters?.categoryId) {
+      conditions.push(eq(services.categoryId, filters.categoryId));
+    }
+
+    if (filters?.location) {
+      conditions.push(ilike(services.location, `%${filters.location}%`));
+    }
+
+    if (filters?.search) {
+      conditions.push(
+        sql`${services.title} ILIKE ${`%${filters.search}%`} OR ${services.description} ILIKE ${`%${filters.search}%`}`
+      );
+    }
+
+    const query = db
       .select({
         id: services.id,
         userId: services.userId,
@@ -357,23 +374,11 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(services.userId, users.id))
       .leftJoin(serviceCategories, eq(services.categoryId, serviceCategories.id))
       .leftJoin(reviews, eq(services.id, reviews.serviceId))
-      .groupBy(services.id, users.id, serviceCategories.id);
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .groupBy(services.id, users.id, serviceCategories.id)
+      .orderBy(desc(services.createdAt));
 
-    if (filters?.categoryId) {
-      query = query.where(eq(services.categoryId, filters.categoryId));
-    }
-
-    if (filters?.location) {
-      query = query.where(ilike(services.location, `%${filters.location}%`));
-    }
-
-    if (filters?.search) {
-      query = query.where(
-        sql`${services.title} ILIKE ${`%${filters.search}%`} OR ${services.description} ILIKE ${`%${filters.search}%`}`
-      );
-    }
-
-    return query.orderBy(desc(services.createdAt));
+    return query;
   }
 
   async getNearbyServices(
@@ -474,7 +479,7 @@ export class DatabaseStorage implements IStorage {
       .where(eq(services.id, id))
       .groupBy(services.id, users.id, serviceCategories.id);
 
-    return result[0];
+    return result[0] || undefined;
   }
 
   async getServicesByUser(userId: number): Promise<Service[]> {
@@ -505,7 +510,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getProducts(filters?: { categoryId?: number; condition?: string; search?: string }): Promise<ProductWithDetails[]> {
-    let query = db
+    // Build the conditions array
+    const conditions = [];
+
+    if (filters?.categoryId) {
+      conditions.push(eq(products.categoryId, filters.categoryId));
+    }
+
+    if (filters?.condition) {
+      conditions.push(eq(products.condition, filters.condition));
+    }
+
+    if (filters?.search) {
+      conditions.push(
+        sql`${products.title} ILIKE ${`%${filters.search}%`} OR ${products.description} ILIKE ${`%${filters.search}%`}`
+      );
+    }
+
+    const query = db
       .select({
         id: products.id,
         userId: products.userId,
@@ -547,23 +569,11 @@ export class DatabaseStorage implements IStorage {
       })
       .from(products)
       .leftJoin(users, eq(products.userId, users.id))
-      .leftJoin(productCategories, eq(products.categoryId, productCategories.id));
+      .leftJoin(productCategories, eq(products.categoryId, productCategories.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(products.createdAt));
 
-    if (filters?.categoryId) {
-      query = query.where(eq(products.categoryId, filters.categoryId));
-    }
-
-    if (filters?.condition) {
-      query = query.where(eq(products.condition, filters.condition));
-    }
-
-    if (filters?.search) {
-      query = query.where(
-        sql`${products.title} ILIKE ${`%${filters.search}%`} OR ${products.description} ILIKE ${`%${filters.search}%`}`
-      );
-    }
-
-    return query.orderBy(desc(products.createdAt));
+    return query;
   }
 
   async getNearbyProducts(
@@ -603,22 +613,24 @@ export class DatabaseStorage implements IStorage {
   ): Promise<User[]> {
     const distanceSQL = this.getDistanceSQL(latitude, longitude);
     
-    let query = db
-      .select()
-      .from(users)
-      .where(
-        and(
-          isNotNull(users.latitude),
-          isNotNull(users.longitude),
-          sql`${distanceSQL} <= ${radiusKm}`
-        )
-      );
+    // Build conditions array
+    const conditions = [
+      isNotNull(users.latitude),
+      isNotNull(users.longitude),
+      sql`${distanceSQL} <= ${radiusKm}`
+    ];
 
     if (isServiceProvider !== undefined) {
-      query = query.where(eq(users.isServiceProvider, isServiceProvider));
+      conditions.push(eq(users.isServiceProvider, isServiceProvider));
     }
 
-    return query.orderBy(sql`${distanceSQL} ASC`);
+    const query = db
+      .select()
+      .from(users)
+      .where(and(...conditions))
+      .orderBy(sql`${distanceSQL} ASC`);
+
+    return query;
   }
 
   async getProduct(id: number): Promise<ProductWithDetails | undefined> {
@@ -667,7 +679,7 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(productCategories, eq(products.categoryId, productCategories.id))
       .where(eq(products.id, id));
 
-    return result[0];
+    return result[0] || undefined;
   }
 
   async getProductsByUser(userId: number): Promise<Product[]> {
