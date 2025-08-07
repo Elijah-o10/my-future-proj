@@ -55,7 +55,7 @@ export default function Header() {
                 <img 
                   src={logoImage} 
                   alt="The Neighborhood" 
-                  className="h-16 w-auto cursor-pointer"
+                  className="h-20 w-auto cursor-pointer"
                 />
               </Link>
             </div>
