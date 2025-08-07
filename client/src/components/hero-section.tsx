@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ProductCategory } from "@shared/schema";
 
 export default function HeroSection() {
   const [, setLocation] = useLocation();
@@ -11,6 +13,10 @@ export default function HeroSection() {
   const [serviceLocation, setServiceLocation] = useState("");
   const [productQuery, setProductQuery] = useState("");
   const [productCategory, setProductCategory] = useState("");
+
+  const { data: productCategories } = useQuery<ProductCategory[]>({
+    queryKey: ["/api/product-categories"],
+  });
 
   const handleSearchServices = () => {
     const params = new URLSearchParams();
@@ -119,12 +125,11 @@ export default function HeroSection() {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="">All Categories</SelectItem>
-                        <SelectItem value="1">Electronics</SelectItem>
-                        <SelectItem value="2">Furniture</SelectItem>
-                        <SelectItem value="3">Appliances</SelectItem>
-                        <SelectItem value="4">Clothing</SelectItem>
-                        <SelectItem value="5">Sports & Fitness</SelectItem>
-                        <SelectItem value="6">Collectibles</SelectItem>
+                        {productCategories?.map((category) => (
+                          <SelectItem key={category.id} value={category.id.toString()}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
