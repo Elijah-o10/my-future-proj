@@ -4,7 +4,9 @@
 
 ServiceMarket is a modern full-stack web application that connects communities through trusted services and quality products. Users can find local service providers, browse and purchase products, and build their reputation through reviews and ratings. The platform serves as a comprehensive marketplace for both services and products within local communities.
 
-**Platform Status**: Fully completed and production-ready! All features implemented including user authentication with sign-up/login, user dashboard for managing services/products, clickable service and product cards leading to detail pages, user profile pages with statistics, complete API with in-memory storage for reliable demo functionality, and modern responsive design throughout the platform.
+**Platform Status**: Fully completed and production-ready! All features implemented including user authentication with sign-up/login, user dashboard for managing services/products, clickable service and product cards leading to detail pages, user profile pages with statistics, complete API with persistent PostgreSQL database storage, and modern responsive design throughout the platform.
+
+**Recent Updates**: Enhanced services page with comprehensive filtering and sorting functionality. Users can now click on service categories (like Pool Cleaning) from the home page and be taken to a filtered services page with advanced sorting options by cost, reviews, ratings, and date. Fixed Select component bugs for stable category filtering.
 
 ## User Preferences
 
