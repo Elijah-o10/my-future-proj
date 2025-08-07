@@ -33,7 +33,7 @@ export default function Services() {
   const queryParams = new URLSearchParams();
   if (search) queryParams.set("search", search);
   if (locationFilter) queryParams.set("location", locationFilter);
-  if (selectedCategory) queryParams.set("categoryId", selectedCategory);
+  if (selectedCategory && selectedCategory !== "all") queryParams.set("categoryId", selectedCategory);
 
   const { data: services, isLoading } = useQuery<ServiceWithDetails[]>({
     queryKey: ["/api/services", queryParams.toString()],
@@ -53,7 +53,9 @@ export default function Services() {
         return b.reviewCount - a.reviewCount;
       case "newest":
       default:
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return dateB - dateA;
     }
   }) : [];
 
@@ -62,7 +64,7 @@ export default function Services() {
   };
 
   // Get the selected category name for display
-  const selectedCategoryName = selectedCategory 
+  const selectedCategoryName = selectedCategory && selectedCategory !== "all"
     ? serviceCategories?.find(cat => cat.id.toString() === selectedCategory)?.name
     : null;
 
@@ -108,7 +110,7 @@ export default function Services() {
                     <SelectValue placeholder="All Categories" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">All Categories</SelectItem>
+                    <SelectItem value="all">All Categories</SelectItem>
                     {serviceCategories?.map((category) => (
                       <SelectItem key={category.id} value={category.id.toString()}>
                         {category.name}
