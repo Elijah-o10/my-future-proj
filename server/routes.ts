@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import path from "path";
 import { storage } from "./storage";
 import {
   insertUserSchema,
@@ -13,6 +14,17 @@ import {
 import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // SEO routes for mobile search visibility
+  app.get('/sitemap.xml', (req, res) => {
+    res.sendFile(path.join(__dirname, 'sitemap.xml'));
+  });
+
+  app.get('/robots.txt', (req, res) => {
+    res.type('text/plain');
+    res.send(`User-agent: *
+Allow: /
+Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
+  });
   // Authentication
   app.post("/api/auth/login", async (req, res) => {
     try {
@@ -372,8 +384,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const existingConversation = await storage.getConversation(
         conversationData.user1Id,
         conversationData.user2Id,
-        conversationData.productId,
-        conversationData.serviceId
+        conversationData.productId || undefined,
+        conversationData.serviceId || undefined
       );
       
       if (existingConversation) {

@@ -46,16 +46,16 @@ export default function Header() {
   ];
 
   return (
-    <header className="bg-white/80 backdrop-blur-md shadow-lg border-b border-white/20 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+    <header className="bg-white/80 backdrop-blur-md shadow-lg border-b border-white/20 sticky top-0 z-50 w-full">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
+        <div className="flex items-center justify-between h-16 sm:h-20">
           <div className="flex items-center">
             <div className="flex-shrink-0">
               <Link href="/">
                 <img 
                   src={logoImage} 
-                  alt="The Neighborhood" 
-                  className="h-16 w-auto cursor-pointer border-2 border-black rounded-lg transition-transform duration-200 hover:scale-110 hover:shadow-lg"
+                  alt="The Neighborhood - Local Services & Marketplace" 
+                  className="h-12 sm:h-16 w-auto cursor-pointer border-2 border-black rounded-lg transition-transform duration-200 hover:scale-110 hover:shadow-lg"
                 />
               </Link>
             </div>
