@@ -157,3 +157,54 @@
     color: hsl(215, 16%, 46.9%) !important;
   }
 }
+
+/* iOS Safari mobile menu fixes */
+@supports (-webkit-touch-callout: none) {
+  .mobile-menu-item {
+    -webkit-tap-highlight-color: rgba(147, 51, 234, 0.1);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-appearance: none;
+  }
+  
+  .mobile-nav-button {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* Mobile header and navigation optimization */
+@media (max-width: 768px) {
+  .header-mobile {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transform: translate3d(0, 0, 0);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  
+  .mobile-nav-button {
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+  }
+  
+  .mobile-menu-content {
+    background-color: white !important;
+    z-index: 9999 !important;
+    position: fixed !important;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  .mobile-menu-item {
+    touch-action: manipulation;
+    cursor: pointer;
+    -webkit-tap-highlight-color: rgba(147, 51, 234, 0.1);
+  }
+}

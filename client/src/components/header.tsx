@@ -46,7 +46,7 @@ export default function Header() {
   ];
 
   return (
-    <header className="bg-white/80 backdrop-blur-md shadow-lg border-b border-white/20 sticky top-0 z-50 w-full">
+    <header className="bg-white/80 backdrop-blur-md shadow-lg border-b border-white/20 sticky top-0 z-50 w-full header-mobile">
       <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20">
           <div className="flex items-center">
@@ -132,67 +132,89 @@ export default function Header() {
           </div>
           
           {/* Mobile menu */}
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center space-x-2">
+            {currentUser && (
+              <Link href={`/profile/${currentUser.id}`}>
+                <div className="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center">
+                  {currentUser.profileImage ? (
+                    <img
+                      src={currentUser.profileImage}
+                      alt={currentUser.firstName}
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-white text-sm font-medium">
+                      {currentUser.firstName?.charAt(0)?.toUpperCase() || "U"}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            )}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="sm">
-                  <i className="fas fa-bars text-xl"></i>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="p-3 min-h-[44px] min-w-[44px] flex items-center justify-center bg-gray-100 hover:bg-gray-200 rounded-lg"
+                  style={{ WebkitTapHighlightColor: 'transparent' }}
+                >
+                  <i className="fas fa-bars text-xl text-slate-700"></i>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-                <nav className="flex flex-col space-y-4 mt-8">
+              <SheetContent side="right" className="w-[300px] sm:w-[400px] bg-white shadow-2xl border-l-2 border-gray-200" style={{ zIndex: 99999 }}>
+                <nav className="flex flex-col space-y-6 mt-8 px-2">
                   {navLinks.map((link) => (
                     link.isScroll ? (
-                      <span
+                      <div
                         key={link.path}
                         onClick={() => {
                           handleLinkClick(link.path, link.isScroll);
                           setIsOpen(false);
                         }}
-                        className="font-medium transition-colors py-2 cursor-pointer block text-slate-600 hover:text-slate-900"
+                        className="font-semibold text-lg py-3 px-2 cursor-pointer block text-slate-700 hover:text-purple-600 bg-gray-50 hover:bg-purple-50 rounded-lg transition-all duration-200 border border-gray-200 mobile-menu-item"
                       >
                         {link.label}
-                      </span>
+                      </div>
                     ) : (
                       <Link key={link.path} href={link.path}>
-                        <span
-                          className={`font-medium transition-colors py-2 cursor-pointer block ${
+                        <div
+                          className={`font-semibold text-lg py-3 px-2 cursor-pointer block rounded-lg transition-all duration-200 border mobile-menu-item ${
                             isActiveLink(link.path)
-                              ? "text-blue-600"
-                              : "text-slate-600 hover:text-slate-900"
+                              ? "text-purple-600 bg-purple-50 border-purple-200"
+                              : "text-slate-700 hover:text-purple-600 bg-gray-50 hover:bg-purple-50 border-gray-200"
                           }`}
                           onClick={() => setIsOpen(false)}
                         >
                           {link.label}
-                        </span>
+                        </div>
                       </Link>
                     )
                   ))}
-                  <div className="pt-4 border-t space-y-2">
+                  <div className="pt-6 border-t border-gray-300 space-y-3">
                     {currentUser ? (
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         <Link href="/dashboard">
-                          <Button variant="ghost" className="w-full justify-start" onClick={() => setIsOpen(false)}>
-                            <i className="fas fa-tachometer-alt mr-2"></i>Dashboard
-                          </Button>
+                          <div className="w-full font-semibold text-lg py-3 px-2 text-slate-700 hover:text-purple-600 bg-gray-50 hover:bg-purple-50 rounded-lg transition-all duration-200 border border-gray-200 flex items-center mobile-menu-item" onClick={() => setIsOpen(false)}>
+                            <i className="fas fa-tachometer-alt mr-3"></i>Dashboard
+                          </div>
                         </Link>
                         <Link href={`/profile/${currentUser.id}`}>
-                          <Button variant="ghost" className="w-full justify-start" onClick={() => setIsOpen(false)}>
-                            <i className="fas fa-user mr-2"></i>My Profile
-                          </Button>
+                          <div className="w-full font-semibold text-lg py-3 px-2 text-slate-700 hover:text-purple-600 bg-gray-50 hover:bg-purple-50 rounded-lg transition-all duration-200 border border-gray-200 flex items-center mobile-menu-item" onClick={() => setIsOpen(false)}>
+                            <i className="fas fa-user mr-3"></i>My Profile
+                          </div>
                         </Link>
                       </div>
                     ) : (
                       <>
                         <Link href="/auth">
-                          <Button variant="ghost" className="w-full justify-start" onClick={() => setIsOpen(false)}>
+                          <div className="w-full font-semibold text-lg py-3 px-2 text-slate-700 hover:text-purple-600 bg-gray-50 hover:bg-purple-50 rounded-lg transition-all duration-200 border border-gray-200 flex items-center justify-center mobile-menu-item" onClick={() => setIsOpen(false)}>
                             Sign In
-                          </Button>
+                          </div>
                         </Link>
                         <Link href="/auth">
-                          <Button className="w-full btn-primary" onClick={() => setIsOpen(false)}>
+                          <div className="w-full font-semibold text-lg py-3 px-2 text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg transition-all duration-200 border border-purple-600 flex items-center justify-center mobile-menu-item" onClick={() => setIsOpen(false)}>
                             Get Started
-                          </Button>
+                          </div>
                         </Link>
                       </>
                     )}
