@@ -30,8 +30,7 @@ export default function AboutCreator() {
                     <img 
                       src={creatorPhotoPath} 
                       alt="Creator photo"
-                      className="w-full h-full rounded-full object-cover object-top"
-                      style={{ objectPosition: '50% 20%' }}
+                      className="w-full h-full rounded-full object-contain"
                     />
                   </div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">[Your Name]</h2>
