@@ -39,6 +39,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, updates: Partial<User>): Promise<User | undefined>;
+  deleteUser(id: number): Promise<boolean>;
   
   // Service Categories
   getServiceCategories(): Promise<ServiceCategory[]>;
@@ -156,11 +157,6 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getUserByEmail(email: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.email, email));
-    return user;
-  }
-
   async createUser(user: InsertUser): Promise<User> {
     const [newUser] = await db.insert(users).values(user).returning();
     return newUser;
@@ -173,6 +169,40 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, id))
       .returning();
     return updatedUser;
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    try {
+      // Delete user's data in the correct order (foreign key constraints)
+      // 1. Delete messages first
+      await db.delete(messages).where(eq(messages.fromUserId, id));
+      
+      // 2. Delete conversations where user is participant
+      await db.delete(conversations).where(or(
+        eq(conversations.user1Id, id),
+        eq(conversations.user2Id, id)
+      ));
+      
+      // 3. Delete reviews from and to the user
+      await db.delete(reviews).where(or(
+        eq(reviews.fromUserId, id),
+        eq(reviews.toUserId, id)
+      ));
+      
+      // 4. Delete user's services
+      await db.delete(services).where(eq(services.userId, id));
+      
+      // 5. Delete user's products
+      await db.delete(products).where(eq(products.userId, id));
+      
+      // 6. Finally delete the user
+      const result = await db.delete(users).where(eq(users.id, id));
+      
+      return result.rowCount !== null && result.rowCount > 0;
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      return false;
+    }
   }
 
   async updateUserLocation(userId: number, latitude: number, longitude: number, location?: string): Promise<User | undefined> {

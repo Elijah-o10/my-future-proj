@@ -55,6 +55,7 @@ export default function Dashboard() {
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [serviceDialogOpen, setServiceDialogOpen] = useState(false);
   const [productDialogOpen, setProductDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -269,6 +270,36 @@ export default function Dashboard() {
   const handleLogout = () => {
     localStorage.removeItem("user");
     navigate("/");
+  };
+
+  const deleteAccountMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/users/${currentUser.id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) throw new Error("Failed to delete account");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Account deleted",
+        description: "Your account has been successfully deleted.",
+      });
+      localStorage.removeItem("user");
+      navigate("/");
+    },
+    onError: () => {
+      toast({
+        title: "Failed to delete account",
+        description: "Please try again or contact support.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleDeleteAccount = () => {
+    deleteAccountMutation.mutate();
+    setDeleteDialogOpen(false);
   };
 
   if (!currentUser) {
@@ -864,7 +895,14 @@ export default function Dashboard() {
                     </div>
                   </div>
                   
-                  <div className="flex justify-end">
+                  <div className="flex justify-between">
+                    <Button 
+                      variant="destructive" 
+                      onClick={() => setDeleteDialogOpen(true)}
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                    >
+                      <i className="fas fa-trash mr-2"></i>Delete Account
+                    </Button>
                     <Button className="btn-primary">
                       <i className="fas fa-save mr-2"></i>Save Changes
                     </Button>
@@ -872,6 +910,50 @@ export default function Dashboard() {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Delete Account Confirmation Dialog */}
+            <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="text-red-600">Delete Account</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-3 p-4 bg-red-50 rounded-lg">
+                    <i className="fas fa-exclamation-triangle text-red-500 text-2xl"></i>
+                    <div>
+                      <h4 className="font-semibold text-red-800">This action cannot be undone</h4>
+                      <p className="text-red-600 text-sm">All your data will be permanently deleted.</p>
+                    </div>
+                  </div>
+                  
+                  <div className="text-slate-700">
+                    <p>Deleting your account will permanently remove:</p>
+                    <ul className="list-disc list-inside mt-2 space-y-1 text-sm">
+                      <li>Your profile and personal information</li>
+                      <li>All your service and product listings</li>
+                      <li>All reviews you've given and received</li>
+                      <li>All your messages and conversations</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setDeleteDialogOpen(false)}
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      variant="destructive" 
+                      onClick={handleDeleteAccount}
+                      disabled={deleteAccountMutation.isPending}
+                    >
+                      {deleteAccountMutation.isPending ? "Deleting..." : "Delete Account"}
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           </TabsContent>
         </Tabs>
       </div>
