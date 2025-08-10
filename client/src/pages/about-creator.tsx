@@ -43,7 +43,7 @@ export default function AboutCreator() {
                 {/* Contact Links */}
                 <div className="space-y-3">
                   <a 
-                    href="mailto:[your-email]" 
+                    href="mailto:elijahriv010@gmail.com" 
                     className="flex items-center justify-center space-x-2 w-full p-3 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:shadow-lg transition-all duration-200"
                   >
                     <Mail className="h-4 w-4" />
