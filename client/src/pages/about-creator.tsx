@@ -9,7 +9,6 @@ export default function AboutCreator() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-purple-50/30 to-emerald-50/20">
       <Header />
-      
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
@@ -88,9 +87,7 @@ export default function AboutCreator() {
                 <p className="text-gray-700 leading-relaxed mb-4">
                   [Add your personal description here - your background, interests, what drives you to build applications like ServiceMarket, your development journey, etc.]
                 </p>
-                <p className="text-gray-700 leading-relaxed">
-                  The Neighborhood was built with the vision of creating stronger community connections through trusted local services and marketplace transactions. The platform combines modern web technologies with user-centered design to deliver an intuitive and reliable experience.
-                </p>
+                <p className="text-gray-700 leading-relaxed">Hello I am Elijah and I was born on June,6 in 2010 and i always dreamed of making my own website that I can be proud of so now that I know how to code and made a website that I'm proud of is like a dream come true. And I hope this website is just as useful for you as it was fun making it for me.</p>
               </CardContent>
             </Card>
 
@@ -156,7 +153,6 @@ export default function AboutCreator() {
           </div>
         </div>
       </div>
-
       <Footer />
     </div>
   );
