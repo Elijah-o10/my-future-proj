@@ -18,9 +18,37 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import type { UploadResult } from "@uppy/core";
 
-const serviceFormSchema = insertServiceSchema.omit({ createdAt: true });
-const productFormSchema = insertProductSchema.omit({ createdAt: true });
+// Create form-specific schemas to handle string inputs for numbers
+const serviceFormSchema = z.object({
+  userId: z.number(),
+  categoryId: z.number().min(1, "Please select a category"),
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  startingPrice: z.string().min(1, "Starting price is required"),
+  location: z.string().min(1, "Location is required"),
+  latitude: z.number().nullable().optional(),
+  longitude: z.number().nullable().optional(),
+  images: z.array(z.string()).optional(),
+  qualifications: z.array(z.string()).optional(),
+  isActive: z.boolean(),
+});
+
+const productFormSchema = z.object({
+  userId: z.number(),
+  categoryId: z.number().min(1, "Please select a category"),
+  title: z.string().min(1, "Title is required"),
+  description: z.string().min(1, "Description is required"),
+  price: z.string().min(1, "Price is required"),
+  condition: z.string().min(1, "Please select condition"),
+  images: z.array(z.string()).optional(),
+  location: z.string().min(1, "Location is required"),
+  latitude: z.number().nullable().optional(),
+  longitude: z.number().nullable().optional(),
+  isActive: z.boolean(),
+});
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
@@ -79,6 +107,9 @@ export default function Dashboard() {
     },
   });
 
+  // State for uploaded image URLs
+  const [serviceImageUrls, setServiceImageUrls] = useState<string[]>([]);
+
   const productForm = useForm<z.infer<typeof productFormSchema>>({
     resolver: zodResolver(productFormSchema),
     defaultValues: {
@@ -101,7 +132,11 @@ export default function Dashboard() {
       const response = await fetch("/api/services", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, userId: currentUser.id }),
+        body: JSON.stringify({ 
+          ...data, 
+          userId: currentUser.id,
+          images: serviceImageUrls // Include uploaded images
+        }),
       });
       if (!response.ok) throw new Error("Failed to create service");
       return response.json();
@@ -115,6 +150,7 @@ export default function Dashboard() {
       queryClient.invalidateQueries({ queryKey: ["/api/services"] });
       setServiceDialogOpen(false);
       serviceForm.reset();
+      setServiceImageUrls([]);
     },
     onError: () => {
       toast({
@@ -124,6 +160,41 @@ export default function Dashboard() {
       });
     },
   });
+
+  // Handle image upload for services
+  const handleServiceImageUpload = async () => {
+    const response = await fetch("/api/objects/upload", { method: "POST" });
+    const { uploadURL } = await response.json();
+    return {
+      method: "PUT" as const,
+      url: uploadURL,
+    };
+  };
+
+  const handleServiceImageComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadURL = result.successful[0].uploadURL;
+      
+      // Set ACL policy for the uploaded image
+      const response = await fetch("/api/objects/acl", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          uploadURL,
+          userId: currentUser.id,
+        }),
+      });
+      
+      if (response.ok) {
+        const { objectPath } = await response.json();
+        setServiceImageUrls(prev => [...prev, objectPath]);
+        toast({
+          title: "Image uploaded!",
+          description: "Your service image has been uploaded successfully.",
+        });
+      }
+    }
+  };
 
   const createProductMutation = useMutation({
     mutationFn: async (data: z.infer<typeof productFormSchema>) => {
@@ -364,6 +435,45 @@ export default function Dashboard() {
                           </FormItem>
                         )}
                       />
+                      
+                      {/* Image Upload Section */}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">Service Images</label>
+                        <div className="flex items-center space-x-4">
+                          <ObjectUploader
+                            maxNumberOfFiles={3}
+                            onGetUploadParameters={handleServiceImageUpload}
+                            onComplete={handleServiceImageComplete}
+                            buttonClassName="btn-secondary"
+                          >
+                            <i className="fas fa-camera mr-2"></i>Upload Images
+                          </ObjectUploader>
+                          <span className="text-sm text-slate-500">
+                            {serviceImageUrls.length}/3 images uploaded
+                          </span>
+                        </div>
+                        {serviceImageUrls.length > 0 && (
+                          <div className="grid grid-cols-3 gap-2 mt-2">
+                            {serviceImageUrls.map((url, index) => (
+                              <div key={index} className="relative">
+                                <img
+                                  src={url}
+                                  alt={`Service image ${index + 1}`}
+                                  className="w-full h-16 object-cover rounded border"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setServiceImageUrls(prev => prev.filter((_, i) => i !== index))}
+                                  className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      
                       <div className="flex justify-end space-x-2">
                         <Button type="button" variant="outline" onClick={() => setServiceDialogOpen(false)}>
                           Cancel
