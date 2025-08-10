@@ -69,23 +69,31 @@ export default function Auth() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: z.infer<typeof loginSchema>) => {
-      // For demo purposes, we'll simulate login success
-      // In a real app, you'd make an API call here
-      return { user: { id: 1, email: data.email, firstName: "Demo", lastName: "User" } };
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Login failed");
+      }
+      
+      return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (user) => {
       toast({
         title: "Welcome back!",
         description: "You've been logged in successfully.",
       });
-      // Store user in localStorage for demo
-      localStorage.setItem("user", JSON.stringify(data.user));
+      localStorage.setItem("user", JSON.stringify(user));
       navigate("/dashboard");
     },
-    onError: () => {
+    onError: (error) => {
       toast({
         title: "Login failed",
-        description: "Please check your credentials and try again.",
+        description: error.message || "Please check your credentials and try again.",
         variant: "destructive",
       });
     },
@@ -112,14 +120,13 @@ export default function Auth() {
       if (!response.ok) throw new Error("Registration failed");
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (user) => {
       toast({
         title: "Account created!",
-        description: "Welcome to ServiceMarket. You can now log in.",
+        description: "Welcome to The Neighborhood. You're now signed in.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/users"] });
-      // Auto-login after registration for demo
-      localStorage.setItem("user", JSON.stringify(data));
+      localStorage.setItem("user", JSON.stringify(user));
       navigate("/dashboard");
     },
     onError: (error) => {

@@ -12,6 +12,24 @@ import {
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      const user = await storage.getUserByEmail(email);
+      
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: "Invalid email or password" });
+      }
+      
+      // Don't send password back to client
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
   // Users
   app.get("/api/users/:id", async (req, res) => {
     try {
@@ -32,9 +50,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userData = insertUserSchema.parse(req.body);
       const user = await storage.createUser(userData);
-      res.status(201).json(user);
+      // Don't send password back to client
+      const { password: _, ...userWithoutPassword } = user;
+      res.status(201).json(userWithoutPassword);
     } catch (error) {
       res.status(400).json({ message: "Invalid user data" });
+    }
+  });
+
+  // User's services and products
+  app.get("/api/users/:id/services", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const services = await storage.getServicesByUser(userId);
+      res.json(services);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get user services" });
+    }
+  });
+
+  app.get("/api/users/:id/products", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const products = await storage.getProductsByUser(userId);
+      res.json(products);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get user products" });
     }
   });
 

@@ -5,14 +5,30 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { useQuery } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { UserWithStats, Service, Product } from "@shared/schema";
+import { UserWithStats, Service, Product, insertServiceSchema, insertProductSchema, ServiceCategory, ProductCategory } from "@shared/schema";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useToast } from "@/hooks/use-toast";
+import { z } from "zod";
+
+const serviceFormSchema = insertServiceSchema.omit({ createdAt: true });
+const productFormSchema = insertProductSchema.omit({ createdAt: true });
 
 export default function Dashboard() {
   const [, navigate] = useLocation();
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const [serviceDialogOpen, setServiceDialogOpen] = useState(false);
+  const [productDialogOpen, setProductDialogOpen] = useState(false);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
 
   useEffect(() => {
     const user = localStorage.getItem("user");
@@ -36,6 +52,106 @@ export default function Dashboard() {
   const { data: myProducts } = useQuery<Product[]>({
     queryKey: ["/api/users", currentUser?.id, "products"],
     enabled: !!currentUser?.id,
+  });
+
+  const { data: serviceCategories } = useQuery<ServiceCategory[]>({
+    queryKey: ["/api/service-categories"],
+  });
+
+  const { data: productCategories } = useQuery<ProductCategory[]>({
+    queryKey: ["/api/product-categories"],
+  });
+
+  const serviceForm = useForm<z.infer<typeof serviceFormSchema>>({
+    resolver: zodResolver(serviceFormSchema),
+    defaultValues: {
+      userId: currentUser?.id || 0,
+      categoryId: 0,
+      title: "",
+      description: "",
+      startingPrice: "",
+      location: "",
+      latitude: null,
+      longitude: null,
+      images: [],
+      qualifications: [],
+      isActive: true,
+    },
+  });
+
+  const productForm = useForm<z.infer<typeof productFormSchema>>({
+    resolver: zodResolver(productFormSchema),
+    defaultValues: {
+      userId: currentUser?.id || 0,
+      categoryId: 0,
+      title: "",
+      description: "",
+      price: "",
+      condition: "",
+      images: [],
+      location: "",
+      latitude: null,
+      longitude: null,
+      isActive: true,
+    },
+  });
+
+  const createServiceMutation = useMutation({
+    mutationFn: async (data: z.infer<typeof serviceFormSchema>) => {
+      const response = await fetch("/api/services", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, userId: currentUser.id }),
+      });
+      if (!response.ok) throw new Error("Failed to create service");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Service created!",
+        description: "Your service has been listed successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", currentUser?.id, "services"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/services"] });
+      setServiceDialogOpen(false);
+      serviceForm.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Failed to create service",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createProductMutation = useMutation({
+    mutationFn: async (data: z.infer<typeof productFormSchema>) => {
+      const response = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, userId: currentUser.id }),
+      });
+      if (!response.ok) throw new Error("Failed to create product");
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Product listed!",
+        description: "Your product has been listed successfully.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/users", currentUser?.id, "products"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      setProductDialogOpen(false);
+      productForm.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Failed to list product",
+        description: "Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   const handleLogout = () => {
@@ -160,11 +276,106 @@ export default function Dashboard() {
           <TabsContent value="services" className="mt-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-slate-900">Your Services</h2>
-              <Link href="/services/new">
-                <Button className="btn-primary">
-                  <i className="fas fa-plus mr-2"></i>Add New Service
-                </Button>
-              </Link>
+              <Dialog open={serviceDialogOpen} onOpenChange={setServiceDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="btn-primary">
+                    <i className="fas fa-plus mr-2"></i>Add New Service
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>Add New Service</DialogTitle>
+                  </DialogHeader>
+                  <Form {...serviceForm}>
+                    <form onSubmit={serviceForm.handleSubmit((data) => createServiceMutation.mutate(data))} className="space-y-4">
+                      <FormField
+                        control={serviceForm.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Service Title</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., Professional Pool Cleaning" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={serviceForm.control}
+                        name="categoryId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Category</FormLabel>
+                            <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select a category" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {serviceCategories?.map((category) => (
+                                  <SelectItem key={category.id} value={category.id.toString()}>
+                                    {category.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={serviceForm.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                              <Textarea placeholder="Describe your service..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={serviceForm.control}
+                        name="startingPrice"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Starting Price ($)</FormLabel>
+                            <FormControl>
+                              <Input type="number" placeholder="50" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={serviceForm.control}
+                        name="location"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Location</FormLabel>
+                            <FormControl>
+                              <Input placeholder="City, State" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <div className="flex justify-end space-x-2">
+                        <Button type="button" variant="outline" onClick={() => setServiceDialogOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button type="submit" disabled={createServiceMutation.isPending}>
+                          {createServiceMutation.isPending ? "Creating..." : "Create Service"}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
             </div>
             
             {myServices && myServices.length > 0 ? (
@@ -208,11 +419,9 @@ export default function Dashboard() {
                   <i className="fas fa-tools text-4xl text-slate-400 mb-4"></i>
                   <h3 className="text-xl font-semibold text-slate-700 mb-2">No services yet</h3>
                   <p className="text-slate-600 mb-6">Start offering your services to the community</p>
-                  <Link href="/services/new">
-                    <Button className="btn-primary">
-                      <i className="fas fa-plus mr-2"></i>Add Your First Service
-                    </Button>
-                  </Link>
+                  <Button className="btn-primary" onClick={() => setServiceDialogOpen(true)}>
+                    <i className="fas fa-plus mr-2"></i>Add Your First Service
+                  </Button>
                 </CardContent>
               </Card>
             )}
@@ -221,11 +430,130 @@ export default function Dashboard() {
           <TabsContent value="products" className="mt-8">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-slate-900">Your Products</h2>
-              <Link href="/products/new">
-                <Button className="btn-emerald">
-                  <i className="fas fa-plus mr-2"></i>List New Product
-                </Button>
-              </Link>
+              <Dialog open={productDialogOpen} onOpenChange={setProductDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="btn-emerald">
+                    <i className="fas fa-plus mr-2"></i>List New Product
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md">
+                  <DialogHeader>
+                    <DialogTitle>List New Product</DialogTitle>
+                  </DialogHeader>
+                  <Form {...productForm}>
+                    <form onSubmit={productForm.handleSubmit((data) => createProductMutation.mutate(data))} className="space-y-4">
+                      <FormField
+                        control={productForm.control}
+                        name="title"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Product Title</FormLabel>
+                            <FormControl>
+                              <Input placeholder="e.g., Barely Used iPhone 14" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={productForm.control}
+                        name="categoryId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Category</FormLabel>
+                            <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select a category" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {productCategories?.map((category) => (
+                                  <SelectItem key={category.id} value={category.id.toString()}>
+                                    {category.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={productForm.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Description</FormLabel>
+                            <FormControl>
+                              <Textarea placeholder="Describe your product..." {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={productForm.control}
+                        name="price"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Price ($)</FormLabel>
+                            <FormControl>
+                              <Input type="number" placeholder="299" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={productForm.control}
+                        name="condition"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Condition</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select condition" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="New">New</SelectItem>
+                                <SelectItem value="Like New">Like New</SelectItem>
+                                <SelectItem value="Good">Good</SelectItem>
+                                <SelectItem value="Fair">Fair</SelectItem>
+                                <SelectItem value="Poor">Poor</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={productForm.control}
+                        name="location"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Location</FormLabel>
+                            <FormControl>
+                              <Input placeholder="City, State" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <div className="flex justify-end space-x-2">
+                        <Button type="button" variant="outline" onClick={() => setProductDialogOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button type="submit" disabled={createProductMutation.isPending}>
+                          {createProductMutation.isPending ? "Listing..." : "List Product"}
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </DialogContent>
+              </Dialog>
             </div>
             
             {myProducts && myProducts.length > 0 ? (
