@@ -104,11 +104,20 @@ export default function ProductDetail() {
           {/* Image Gallery */}
           <div>
             <div className="aspect-square rounded-xl overflow-hidden mb-4 bg-white shadow-sm border border-slate-200">
-              <img
-                src={product.images?.[selectedImageIndex] || "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=600&fit=crop"}
-                alt={product.title}
-                className="w-full h-full object-cover"
-              />
+              {product.images && product.images.length > 0 ? (
+                <img
+                  src={product.images[selectedImageIndex]}
+                  alt={product.title}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                  <div className="text-center">
+                    <i className="fas fa-camera text-6xl text-slate-400 mb-4"></i>
+                    <p className="text-slate-500 text-lg font-medium">No image uploaded</p>
+                  </div>
+                </div>
+              )}
             </div>
             {product.images && product.images.length > 1 && (
               <div className="flex space-x-2">

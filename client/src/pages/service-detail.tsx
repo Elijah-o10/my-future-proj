@@ -89,11 +89,20 @@ export default function ServiceDetail() {
           {/* Image Gallery */}
           <div>
             <div className="aspect-video rounded-xl overflow-hidden mb-4 bg-white shadow-sm border border-slate-200">
-              <img
-                src={service.images?.[selectedImageIndex] || "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800&h=600&fit=crop"}
-                alt={service.title}
-                className="w-full h-full object-cover"
-              />
+              {service.images && service.images.length > 0 ? (
+                <img
+                  src={service.images[selectedImageIndex]}
+                  alt={service.title}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                  <div className="text-center">
+                    <i className="fas fa-camera text-6xl text-slate-400 mb-4"></i>
+                    <p className="text-slate-500 text-lg font-medium">No image uploaded</p>
+                  </div>
+                </div>
+              )}
             </div>
             {service.images && service.images.length > 1 && (
               <div className="flex space-x-2">
