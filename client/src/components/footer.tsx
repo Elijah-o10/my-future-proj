@@ -7,7 +7,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-2">
             <Link href="/">
-              <h3 className="text-2xl font-bold mb-4 cursor-pointer">ServiceMarket</h3>
+              <h3 className="text-2xl font-bold mb-4 cursor-pointer">The Neighborhood</h3>
             </Link>
             <p className="text-slate-400 mb-6">
               Connecting communities through trusted services and quality products. Find what you need, when you need it.
