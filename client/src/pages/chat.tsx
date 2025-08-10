@@ -13,9 +13,6 @@ import { apiRequest } from "@/lib/queryClient";
 import Header from "../components/header";
 import Footer from "../components/footer";
 
-// Mock current user ID for now
-const CURRENT_USER_ID = 1;
-
 export default function Chat() {
   const [match, params] = useRoute("/messages/:conversationId");
   const conversationId = params?.conversationId ? parseInt(params.conversationId) : null;
@@ -23,13 +20,22 @@ export default function Chat() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
 
+  // Get current authenticated user
+  const { data: currentUser } = useQuery<any>({
+    queryKey: ["/api/auth/user"],
+    retry: false,
+  });
+
+  const isAuthenticated = !!currentUser;
+
   const { data: messages, isLoading: messagesLoading } = useQuery({
     queryKey: [`/api/conversations/${conversationId}/messages`],
     enabled: !!conversationId,
   });
 
   const { data: conversations } = useQuery({
-    queryKey: [`/api/users/${CURRENT_USER_ID}/conversations`],
+    queryKey: [`/api/users/${currentUser?.id}/conversations`],
+    enabled: !!currentUser,
   });
 
   const currentConversation = Array.isArray(conversations) ? 
@@ -37,8 +43,9 @@ export default function Chat() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async (content: string) => {
+      if (!currentUser) throw new Error("User not authenticated");
       return apiRequest(`/api/conversations/${conversationId}/messages`, "POST", {
-        fromUserId: CURRENT_USER_ID, 
+        fromUserId: currentUser.id, 
         content,
       });
     },
@@ -47,16 +54,19 @@ export default function Chat() {
       queryClient.invalidateQueries({
         queryKey: [`/api/conversations/${conversationId}/messages`],
       });
-      queryClient.invalidateQueries({
-        queryKey: [`/api/users/${CURRENT_USER_ID}/conversations`],
-      });
+      if (currentUser) {
+        queryClient.invalidateQueries({
+          queryKey: [`/api/users/${currentUser.id}/conversations`],
+        });
+      }
     },
   });
 
   const markAsReadMutation = useMutation({
     mutationFn: async () => {
+      if (!currentUser) throw new Error("User not authenticated");
       return apiRequest(`/api/conversations/${conversationId}/read`, "PATCH", {
-        userId: CURRENT_USER_ID,
+        userId: currentUser.id,
       });
     },
   });
@@ -75,10 +85,34 @@ export default function Chat() {
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newMessage.trim() && !sendMessageMutation.isPending) {
+    if (newMessage.trim() && !sendMessageMutation.isPending && currentUser) {
       sendMessageMutation.mutate(newMessage.trim());
     }
   };
+
+  // Redirect to login if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+            <CardContent className="p-12 text-center">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Please sign in to access messages
+              </h3>
+              <Link href="/auth">
+                <Button className="bg-gradient-to-r from-purple-600 to-pink-600 text-white">
+                  Sign In
+                </Button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   if (!conversationId) {
     return (

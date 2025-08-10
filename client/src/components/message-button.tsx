@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { MessageCircle, User } from "lucide-react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { apiRequest } from "@/lib/queryClient";
+// Since useAuth might not exist yet, I'll implement basic auth check
+// import { useAuth } from "@/hooks/useAuth";
 
 interface MessageButtonProps {
   recipientUserId: number;
@@ -24,9 +26,6 @@ interface MessageButtonProps {
   className?: string;
 }
 
-// Mock current user ID for now
-const CURRENT_USER_ID = 1;
-
 export function MessageButton({
   recipientUserId,
   recipientUser,
@@ -39,20 +38,29 @@ export function MessageButton({
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
+  // For now, check if user is authenticated via query
+  const { data: currentUser, isLoading: userLoading } = useQuery<any>({
+    queryKey: ["/api/auth/user"],
+    retry: false,
+  });
+  const isAuthenticated = !!currentUser;
 
   const createConversationMutation = useMutation({
     mutationFn: async () => {
+      if (!currentUser) throw new Error("User not authenticated");
       return apiRequest("/api/conversations", "POST", {
-        user1Id: CURRENT_USER_ID,
+        user1Id: currentUser.id,
         user2Id: recipientUserId,
         productId,
         serviceId,
       });
     },
     onSuccess: (conversation: any) => {
-      queryClient.invalidateQueries({
-        queryKey: [`/api/users/${CURRENT_USER_ID}/conversations`],
-      });
+      if (currentUser) {
+        queryClient.invalidateQueries({
+          queryKey: [`/api/users/${currentUser.id}/conversations`],
+        });
+      }
       setLocation(`/messages/${conversation.id}`);
       setIsLoading(false);
     },
@@ -62,7 +70,12 @@ export function MessageButton({
   });
 
   const handleMessageClick = () => {
-    if (recipientUserId === CURRENT_USER_ID) {
+    if (!isAuthenticated || !currentUser) {
+      setLocation("/auth");
+      return;
+    }
+    
+    if (recipientUserId === currentUser.id) {
       return; // Can't message yourself
     }
     
@@ -70,8 +83,8 @@ export function MessageButton({
     createConversationMutation.mutate();
   };
 
-  // Don't show button if trying to message yourself
-  if (recipientUserId === CURRENT_USER_ID) {
+  // Don't show button if not authenticated or trying to message yourself
+  if (!isAuthenticated || !currentUser || recipientUserId === currentUser.id) {
     return null;
   }
 
@@ -115,10 +128,18 @@ export function MessagePreviewCard({
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   
+  // Check authentication
+  const { data: currentUser } = useQuery<any>({
+    queryKey: ["/api/auth/user"],
+    retry: false,
+  });
+  const isAuthenticated = !!currentUser;
+  
   const createConversationMutation = useMutation({
     mutationFn: async () => {
+      if (!currentUser) throw new Error("User not authenticated");
       return apiRequest("/api/conversations", "POST", {
-        user1Id: CURRENT_USER_ID,
+        user1Id: currentUser.id,
         user2Id: recipientUser.id,
         productId,
         serviceId,
@@ -134,6 +155,15 @@ export function MessagePreviewCard({
   });
 
   const handleStartConversation = () => {
+    if (!isAuthenticated || !currentUser) {
+      setLocation("/auth");
+      return;
+    }
+    
+    if (recipientUser.id === currentUser.id) {
+      return; // Can't message yourself
+    }
+    
     setIsLoading(true);
     createConversationMutation.mutate();
   };

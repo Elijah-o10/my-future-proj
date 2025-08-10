@@ -8,13 +8,43 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Header from "../components/header";
 import Footer from "../components/footer";
 
-// Mock current user ID for now
-const CURRENT_USER_ID = 1;
-
 export default function Messages() {
-  const { data: conversations, isLoading } = useQuery({
-    queryKey: [`/api/users/${CURRENT_USER_ID}/conversations`],
+  // Get current authenticated user
+  const { data: currentUser } = useQuery<any>({
+    queryKey: ["/api/auth/user"],
+    retry: false,
   });
+
+  const isAuthenticated = !!currentUser;
+
+  const { data: conversations, isLoading } = useQuery({
+    queryKey: [`/api/users/${currentUser?.id}/conversations`],
+    enabled: !!currentUser,
+  });
+
+  // Redirect to login if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-pink-50">
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
+            <CardContent className="p-12 text-center">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Please sign in to access messages
+              </h3>
+              <Link href="/auth">
+                <button className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-6 py-2 rounded-lg hover:shadow-lg transition-all duration-200">
+                  Sign In
+                </button>
+              </Link>
+            </CardContent>
+          </Card>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
