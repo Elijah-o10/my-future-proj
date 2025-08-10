@@ -6,19 +6,27 @@ interface ServiceCardProps {
 }
 
 export default function ServiceCard({ service }: ServiceCardProps) {
-  const defaultImage = "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=800&h=400&fit=crop";
-  const serviceImage = service.images?.[0] || defaultImage;
-  // Remove this line as we'll handle the avatar display differently
+  const hasImage = service.images && Array.isArray(service.images) && service.images.length > 0;
+  const serviceImage = hasImage ? service.images![0] : null;
 
   return (
     <Link href={`/service/${service.id}`}>
       <div className="card-hover group overflow-hidden cursor-pointer">
         <div className="relative">
-          <img
-            src={serviceImage}
-            alt={service.title}
-            className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
-          />
+          {serviceImage ? (
+            <img
+              src={serviceImage}
+              alt={service.title}
+              className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : (
+            <div className="w-full h-52 bg-gradient-to-br from-slate-100 to-slate-200 rounded-t-2xl flex items-center justify-center group-hover:from-slate-200 group-hover:to-slate-300 transition-all duration-300">
+              <div className="text-center">
+                <i className="fas fa-camera text-4xl text-slate-400 mb-2"></i>
+                <p className="text-slate-500 text-sm font-medium">No image uploaded</p>
+              </div>
+            </div>
+          )}
           <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
             <span className="text-lg font-bold gradient-text">${parseFloat(service.startingPrice).toFixed(0)}</span>
           </div>

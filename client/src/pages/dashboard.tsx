@@ -109,6 +109,7 @@ export default function Dashboard() {
 
   // State for uploaded image URLs
   const [serviceImageUrls, setServiceImageUrls] = useState<string[]>([]);
+  const [productImageUrls, setProductImageUrls] = useState<string[]>([]);
 
   const productForm = useForm<z.infer<typeof productFormSchema>>({
     resolver: zodResolver(productFormSchema),
@@ -201,7 +202,11 @@ export default function Dashboard() {
       const response = await fetch("/api/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, userId: currentUser.id }),
+        body: JSON.stringify({ 
+          ...data, 
+          userId: currentUser.id,
+          images: productImageUrls // Include uploaded images
+        }),
       });
       if (!response.ok) throw new Error("Failed to create product");
       return response.json();
@@ -215,6 +220,7 @@ export default function Dashboard() {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       setProductDialogOpen(false);
       productForm.reset();
+      setProductImageUrls([]);
     },
     onError: () => {
       toast({
@@ -224,6 +230,41 @@ export default function Dashboard() {
       });
     },
   });
+
+  // Handle image upload for products
+  const handleProductImageUpload = async () => {
+    const response = await fetch("/api/objects/upload", { method: "POST" });
+    const { uploadURL } = await response.json();
+    return {
+      method: "PUT" as const,
+      url: uploadURL,
+    };
+  };
+
+  const handleProductImageComplete = async (result: UploadResult<Record<string, unknown>, Record<string, unknown>>) => {
+    if (result.successful && result.successful.length > 0) {
+      const uploadURL = result.successful[0].uploadURL;
+      
+      // Set ACL policy for the uploaded image
+      const response = await fetch("/api/objects/acl", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          uploadURL,
+          userId: currentUser.id,
+        }),
+      });
+      
+      if (response.ok) {
+        const { objectPath } = await response.json();
+        setProductImageUrls(prev => [...prev, objectPath]);
+        toast({
+          title: "Image uploaded!",
+          description: "Your product image has been uploaded successfully.",
+        });
+      }
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -652,6 +693,45 @@ export default function Dashboard() {
                           </FormItem>
                         )}
                       />
+
+                      {/* Product Image Upload Section */}
+                      <div className="space-y-2">
+                        <label className="text-sm font-medium">Product Images</label>
+                        <div className="flex items-center space-x-4">
+                          <ObjectUploader
+                            maxNumberOfFiles={5}
+                            onGetUploadParameters={handleProductImageUpload}
+                            onComplete={handleProductImageComplete}
+                            buttonClassName="btn-secondary"
+                          >
+                            <i className="fas fa-camera mr-2"></i>Upload Images
+                          </ObjectUploader>
+                          <span className="text-sm text-slate-500">
+                            {productImageUrls.length}/5 images uploaded
+                          </span>
+                        </div>
+                        {productImageUrls.length > 0 && (
+                          <div className="grid grid-cols-3 gap-2 mt-2">
+                            {productImageUrls.map((url, index) => (
+                              <div key={index} className="relative">
+                                <img
+                                  src={url}
+                                  alt={`Product image ${index + 1}`}
+                                  className="w-full h-16 object-cover rounded border"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => setProductImageUrls(prev => prev.filter((_, i) => i !== index))}
+                                  className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
                       <div className="flex justify-end space-x-2">
                         <Button type="button" variant="outline" onClick={() => setProductDialogOpen(false)}>
                           Cancel
@@ -671,11 +751,20 @@ export default function Dashboard() {
                 {myProducts.map((product) => (
                   <Card key={product.id} className="card-hover">
                     <div className="aspect-square rounded-t-lg overflow-hidden">
-                      <img
-                        src={product.images?.[0] || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=300&fit=crop"}
-                        alt={product.title}
-                        className="w-full h-full object-cover"
-                      />
+                      {product.images && product.images.length > 0 ? (
+                        <img
+                          src={product.images[0]}
+                          alt={product.title}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
+                          <div className="text-center">
+                            <i className="fas fa-camera text-2xl text-slate-400 mb-1"></i>
+                            <p className="text-slate-500 text-xs">No image</p>
+                          </div>
+                        </div>
+                      )}
                     </div>
                     <CardContent className="p-4">
                       <h3 className="font-semibold text-slate-900 mb-2">{product.title}</h3>

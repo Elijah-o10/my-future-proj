@@ -6,9 +6,8 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product }: ProductCardProps) {
-  const defaultImage = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800&h=600&fit=crop";
-  const productImage = product.images?.[0] || defaultImage;
-  // Remove this line as we'll handle the avatar display differently
+  const hasImage = product.images && Array.isArray(product.images) && product.images.length > 0;
+  const productImage = hasImage ? product.images![0] : null;
 
   const getConditionBadgeColor = (condition: string) => {
     switch (condition) {
@@ -32,11 +31,20 @@ export default function ProductCard({ product }: ProductCardProps) {
     <Link href={`/product/${product.id}`}>
       <div className="card-hover group overflow-hidden cursor-pointer">
         <div className="relative">
-          <img
-            src={productImage}
-            alt={product.title}
-            className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
-          />
+          {productImage ? (
+            <img
+              src={productImage}
+              alt={product.title}
+              className="w-full h-52 object-cover rounded-t-2xl group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : (
+            <div className="w-full h-52 bg-gradient-to-br from-slate-100 to-slate-200 rounded-t-2xl flex items-center justify-center group-hover:from-slate-200 group-hover:to-slate-300 transition-all duration-300">
+              <div className="text-center">
+                <i className="fas fa-camera text-4xl text-slate-400 mb-2"></i>
+                <p className="text-slate-500 text-sm font-medium">No image uploaded</p>
+              </div>
+            </div>
+          )}
           <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full">
             <span className="text-lg font-bold gradient-text">${parseFloat(product.price).toFixed(0)}</span>
           </div>
