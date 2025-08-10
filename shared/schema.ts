@@ -19,6 +19,14 @@ export const users = pgTable("users", {
   isVerified: boolean("is_verified").default(false),
   rating: decimal("rating", { precision: 3, scale: 2 }).default("0"),
   reviewCount: integer("review_count").default(0),
+  // Qualifications
+  education: text("education"), // High School, GED, Bachelor's, Master's, PhD, etc.
+  university: text("university"), // Name of university/college
+  gpa: text("gpa"), // GPA as text to handle various formats (3.5, 3.5/4.0, etc.)
+  currentJob: text("current_job"), // Current job title
+  workExperience: text("work_experience").array(), // Array of work experiences
+  certifications: text("certifications").array(), // Professional certifications
+  skills: text("skills").array(), // Relevant skills
   joinedAt: timestamp("joined_at").defaultNow(),
 });
 

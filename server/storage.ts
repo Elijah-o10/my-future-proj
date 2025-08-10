@@ -171,6 +171,15 @@ export class DatabaseStorage implements IStorage {
     return updatedUser;
   }
 
+  async updateUser(id: number, updates: Partial<User>): Promise<User | undefined> {
+    const [updatedUser] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, id))
+      .returning();
+    return updatedUser;
+  }
+
   async deleteUser(id: number): Promise<boolean> {
     try {
       // Delete user's data in the correct order (foreign key constraints)

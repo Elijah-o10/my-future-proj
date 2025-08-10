@@ -139,6 +139,74 @@ export default function Profile() {
             </div>
           )}
 
+          {/* Qualifications Section */}
+          {(user.education || user.university || user.currentJob || user.workExperience?.length || user.certifications?.length || user.skills?.length) && (
+            <div className="mb-6 p-4 bg-slate-50 rounded-lg">
+              <h3 className="text-lg font-semibold text-slate-900 mb-3 flex items-center">
+                <i className="fas fa-graduation-cap mr-2 text-blue-600"></i>
+                Qualifications & Experience
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                {user.education && (
+                  <div>
+                    <span className="font-medium text-slate-700">Education:</span>
+                    <span className="text-slate-600 ml-2">{user.education}</span>
+                  </div>
+                )}
+                {user.university && (
+                  <div>
+                    <span className="font-medium text-slate-700">Institution:</span>
+                    <span className="text-slate-600 ml-2">{user.university}</span>
+                  </div>
+                )}
+                {user.gpa && (
+                  <div>
+                    <span className="font-medium text-slate-700">GPA:</span>
+                    <span className="text-slate-600 ml-2">{user.gpa}</span>
+                  </div>
+                )}
+                {user.currentJob && (
+                  <div>
+                    <span className="font-medium text-slate-700">Current Job:</span>
+                    <span className="text-slate-600 ml-2">{user.currentJob}</span>
+                  </div>
+                )}
+                {user.workExperience && user.workExperience.length > 0 && (
+                  <div className="md:col-span-2">
+                    <span className="font-medium text-slate-700">Work Experience:</span>
+                    <div className="text-slate-600 ml-2">
+                      {user.workExperience.map((exp, idx) => (
+                        <div key={idx}>• {exp}</div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {user.certifications && user.certifications.length > 0 && (
+                  <div className="md:col-span-2">
+                    <span className="font-medium text-slate-700">Certifications:</span>
+                    <div className="text-slate-600 ml-2">
+                      {user.certifications.map((cert, idx) => (
+                        <div key={idx}>• {cert}</div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {user.skills && user.skills.length > 0 && (
+                  <div className="md:col-span-2">
+                    <span className="font-medium text-slate-700">Skills:</span>
+                    <div className="text-slate-600 ml-2 flex flex-wrap gap-1">
+                      {user.skills.map((skill, idx) => (
+                        <Badge key={idx} variant="secondary" className="text-xs">
+                          {skill}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-3 gap-6 text-center">
             <div>
               <div className="text-2xl font-bold text-slate-900">{user.totalServices}</div>

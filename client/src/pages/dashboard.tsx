@@ -56,6 +56,18 @@ export default function Dashboard() {
   const [serviceDialogOpen, setServiceDialogOpen] = useState(false);
   const [productDialogOpen, setProductDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [profileFormData, setProfileFormData] = useState({
+    bio: '',
+    location: '',
+    phone: '',
+    education: '',
+    university: '',
+    gpa: '',
+    currentJob: '',
+    workExperience: '',
+    certifications: '',
+    skills: ''
+  });
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -272,6 +284,34 @@ export default function Dashboard() {
     navigate("/");
   };
 
+  const updateProfileMutation = useMutation({
+    mutationFn: async (updates: any) => {
+      const response = await fetch(`/api/users/${currentUser.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      });
+      if (!response.ok) throw new Error("Failed to update profile");
+      return response.json();
+    },
+    onSuccess: (updatedUser) => {
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setCurrentUser(updatedUser);
+      queryClient.invalidateQueries({ queryKey: ["/api/users", currentUser.id] });
+      toast({
+        title: "Profile updated",
+        description: "Your profile and qualifications have been saved.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to update profile",
+        description: "Please try again or contact support.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteAccountMutation = useMutation({
     mutationFn: async () => {
       const response = await fetch(`/api/users/${currentUser.id}`, {
@@ -300,6 +340,26 @@ export default function Dashboard() {
   const handleDeleteAccount = () => {
     deleteAccountMutation.mutate();
     setDeleteDialogOpen(false);
+  };
+
+  const handleSaveProfile = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    
+    const updates = {
+      bio: formData.get('bio') as string,
+      location: formData.get('location') as string,
+      phone: formData.get('phone') as string,
+      education: formData.get('education') as string,
+      university: formData.get('university') as string,
+      gpa: formData.get('gpa') as string,
+      currentJob: formData.get('currentJob') as string,
+      workExperience: formData.get('workExperience') as string,
+      certifications: formData.get('certifications') as string,
+      skills: formData.get('skills') as string,
+    };
+
+    updateProfileMutation.mutate(updates);
   };
 
   if (!currentUser) {
@@ -412,7 +472,7 @@ export default function Dashboard() {
               <i className="fas fa-shopping-bag mr-2"></i>My Products
             </TabsTrigger>
             <TabsTrigger value="profile">
-              <i className="fas fa-user mr-2"></i>Profile Settings
+              <i className="fas fa-user mr-2"></i>Profile & Qualifications
             </TabsTrigger>
           </TabsList>
 
@@ -863,26 +923,29 @@ export default function Dashboard() {
                     </div>
                   </div>
                   
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">Bio</label>
-                      <textarea
-                        className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                        rows={4}
-                        placeholder="Tell others about yourself..."
-                        defaultValue={userStats?.bio || ""}
-                      />
-                    </div>
-                    <div className="space-y-4">
+                  <form onSubmit={handleSaveProfile} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-2">Location</label>
-                        <input
-                          type="text"
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Bio</label>
+                        <textarea
+                          name="bio"
                           className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
-                          placeholder="City, State"
-                          defaultValue={userStats?.location || ""}
+                          rows={4}
+                          placeholder="Tell others about yourself..."
+                          defaultValue={userStats?.bio || ""}
                         />
                       </div>
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-sm font-medium text-slate-700 mb-2">Location</label>
+                          <input
+                            name="location"
+                            type="text"
+                            className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            placeholder="City, State"
+                            defaultValue={userStats?.location || ""}
+                          />
+                        </div>
                       <div>
                         <label className="block text-sm font-medium text-slate-700 mb-2">Phone</label>
                         <input
@@ -894,19 +957,124 @@ export default function Dashboard() {
                       </div>
                     </div>
                   </div>
+
+                  {/* Qualifications Section */}
+                  <Card className="mt-6">
+                    <CardHeader>
+                      <CardTitle className="flex items-center">
+                        <i className="fas fa-graduation-cap mr-2 text-blue-600"></i>
+                        Qualifications & Experience
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="space-y-4">
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">Education Level</label>
+                            <select
+                              name="education"
+                              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                              defaultValue={userStats?.education || ""}
+                            >
+                              <option value="">Select education level</option>
+                              <option value="high-school">High School Diploma</option>
+                              <option value="ged">GED</option>
+                              <option value="associate">Associate Degree</option>
+                              <option value="bachelor">Bachelor's Degree</option>
+                              <option value="master">Master's Degree</option>
+                              <option value="phd">PhD/Doctorate</option>
+                              <option value="trade">Trade School/Certification</option>
+                              <option value="other">Other</option>
+                            </select>
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">University/College</label>
+                            <input
+                              name="university"
+                              type="text"
+                              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                              placeholder="Name of institution"
+                              defaultValue={userStats?.university || ""}
+                            />
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">GPA (Optional)</label>
+                            <input
+                              name="gpa"
+                              type="text"
+                              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                              placeholder="e.g. 3.5, 3.5/4.0, or A average"
+                              defaultValue={userStats?.gpa || ""}
+                            />
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-4">
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">Current Job</label>
+                            <input
+                              name="currentJob"
+                              type="text"
+                              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                              placeholder="Current job title or profession"
+                              defaultValue={userStats?.currentJob || ""}
+                            />
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">Work Experience</label>
+                            <textarea
+                              name="workExperience"
+                              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                              rows={3}
+                              placeholder="Previous jobs, years of experience (one per line)"
+                              defaultValue={userStats?.workExperience?.join('\n') || ""}
+                            />
+                          </div>
+                          
+                          <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-2">Certifications</label>
+                            <textarea
+                              name="certifications"
+                              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                              rows={3}
+                              placeholder="Professional certifications, licenses (one per line)"
+                              defaultValue={userStats?.certifications?.join('\n') || ""}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="mt-4">
+                        <label className="block text-sm font-medium text-slate-700 mb-2">Skills</label>
+                        <textarea
+                          name="skills"
+                          className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          rows={3}
+                          placeholder="Relevant skills (comma-separated, e.g. plumbing, electrical work, dog training)"
+                          defaultValue={userStats?.skills?.join(', ') || ""}
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
                   
                   <div className="flex justify-between">
                     <Button 
+                      type="button"
                       variant="destructive" 
                       onClick={() => setDeleteDialogOpen(true)}
                       className="text-red-600 hover:text-red-700 hover:bg-red-50"
                     >
                       <i className="fas fa-trash mr-2"></i>Delete Account
                     </Button>
-                    <Button className="btn-primary">
-                      <i className="fas fa-save mr-2"></i>Save Changes
+                    <Button type="submit" className="btn-primary" disabled={updateProfileMutation.isPending}>
+                      <i className="fas fa-save mr-2"></i>
+                      {updateProfileMutation.isPending ? 'Saving...' : 'Save Changes'}
                     </Button>
                   </div>
+                  </form>
                 </div>
               </CardContent>
             </Card>

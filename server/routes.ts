@@ -100,6 +100,37 @@ Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
     }
   });
 
+  app.put("/api/users/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const updates = req.body;
+      
+      // Handle array fields - convert textarea inputs to arrays
+      if (updates.workExperience && typeof updates.workExperience === 'string') {
+        updates.workExperience = updates.workExperience.split('\n').filter(exp => exp.trim().length > 0);
+      }
+      if (updates.certifications && typeof updates.certifications === 'string') {
+        updates.certifications = updates.certifications.split('\n').filter(cert => cert.trim().length > 0);
+      }
+      if (updates.skills && typeof updates.skills === 'string') {
+        updates.skills = updates.skills.split(',').map(skill => skill.trim()).filter(skill => skill.length > 0);
+      }
+      
+      const updatedUser = await storage.updateUser(userId, updates);
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Don't send password back to client
+      const { password: _, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Failed to update user" });
+    }
+  });
+
   app.delete("/api/users/:id", async (req, res) => {
     try {
       const userId = parseInt(req.params.id);
