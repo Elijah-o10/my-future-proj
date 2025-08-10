@@ -85,7 +85,7 @@ export default function AboutCreator() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-700 leading-relaxed mb-4">
-                  [Add your personal description here - your background, interests, what drives you to build applications like ServiceMarket, your development journey, etc.]
+                  The Neighborhood was built with the vision of creating stronger community connections through trusted local services and marketplace transactions. The platform combines modern web technologies with user-centered design to deliver an intuitive and reliable experience.
                 </p>
                 <p className="text-gray-700 leading-relaxed">Hello I am Elijah and I was born on June,6 in 2010 and i always dreamed of making my own website that I can be proud of so now that I know how to code and made a website that I'm proud of is like a dream come true. And I hope this website is just as useful for you as it was fun making it for me.</p>
               </CardContent>
