@@ -3,6 +3,7 @@ import Footer from "../components/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Github, Linkedin, Mail, MapPin, Calendar, Code, Briefcase } from "lucide-react";
+import creatorPhotoPath from "@assets/Screenshot 2025-08-09 182053_1754788867528.png";
 
 export default function AboutCreator() {
   return (
@@ -26,9 +27,11 @@ export default function AboutCreator() {
               <CardContent className="p-8 text-center">
                 <div className="mb-6">
                   <div className="w-32 h-32 mx-auto mb-4 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 p-1">
-                    <div className="w-full h-full rounded-full bg-gray-200 flex items-center justify-center">
-                      <span className="text-4xl text-gray-500">👨‍💻</span>
-                    </div>
+                    <img 
+                      src={creatorPhotoPath} 
+                      alt="Creator photo"
+                      className="w-full h-full rounded-full object-cover"
+                    />
                   </div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">[Your Name]</h2>
                   <p className="text-purple-600 font-semibold mb-2">Full-Stack Developer</p>
