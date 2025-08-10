@@ -37,7 +37,7 @@ export default function AboutCreator() {
                   <p className="text-purple-600 font-semibold mb-2">Full-Stack Developer</p>
                   <div className="flex items-center justify-center text-gray-600 mb-4">
                     <MapPin className="h-4 w-4 mr-1" />
-                    <span>[Your Location]</span>
+                    <span>AZ, United States</span>
                   </div>
                 </div>
 
