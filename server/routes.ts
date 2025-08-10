@@ -90,13 +90,21 @@ Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
 
   app.post("/api/users", async (req, res) => {
     try {
+      console.log("Received user data:", req.body);
       const userData = insertUserSchema.parse(req.body);
+      console.log("Parsed user data:", userData);
       const user = await storage.createUser(userData);
+      console.log("Created user:", user);
       // Don't send password back to client
       const { password: _, ...userWithoutPassword } = user;
       res.status(201).json(userWithoutPassword);
     } catch (error) {
-      res.status(400).json({ message: "Invalid user data" });
+      console.error("User creation error:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ message: "Invalid user data", details: error.message });
+      } else {
+        res.status(400).json({ message: "Invalid user data" });
+      }
     }
   });
 
@@ -107,13 +115,13 @@ Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
       
       // Handle array fields - convert textarea inputs to arrays
       if (updates.workExperience && typeof updates.workExperience === 'string') {
-        updates.workExperience = updates.workExperience.split('\n').filter(exp => exp.trim().length > 0);
+        updates.workExperience = updates.workExperience.split('\n').filter((exp: string) => exp.trim().length > 0);
       }
       if (updates.certifications && typeof updates.certifications === 'string') {
-        updates.certifications = updates.certifications.split('\n').filter(cert => cert.trim().length > 0);
+        updates.certifications = updates.certifications.split('\n').filter((cert: string) => cert.trim().length > 0);
       }
       if (updates.skills && typeof updates.skills === 'string') {
-        updates.skills = updates.skills.split(',').map(skill => skill.trim()).filter(skill => skill.length > 0);
+        updates.skills = updates.skills.split(',').map((skill: string) => skill.trim()).filter((skill: string) => skill.length > 0);
       }
       
       const updatedUser = await storage.updateUser(userId, updates);

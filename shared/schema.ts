@@ -121,6 +121,15 @@ export const insertUserSchema = createInsertSchema(users).omit({
   rating: true,
   reviewCount: true,
   joinedAt: true,
+}).extend({
+  // Make qualifications optional for registration
+  education: z.string().optional(),
+  university: z.string().optional(),
+  gpa: z.string().optional(),
+  currentJob: z.string().optional(),
+  workExperience: z.array(z.string()).optional(),
+  certifications: z.array(z.string()).optional(),
+  skills: z.array(z.string()).optional(),
 });
 
 export const insertServiceCategorySchema = createInsertSchema(serviceCategories).omit({
