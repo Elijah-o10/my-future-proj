@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { apiRequest } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
 import Header from "../components/header";
 import Footer from "../components/footer";
 
@@ -21,12 +22,7 @@ export default function Chat() {
   const queryClient = useQueryClient();
 
   // Get current authenticated user
-  const { data: currentUser } = useQuery<any>({
-    queryKey: ["/api/auth/user"],
-    retry: false,
-  });
-
-  const isAuthenticated = !!currentUser;
+  const { user: currentUser, isAuthenticated } = useAuth();
 
   const { data: messages, isLoading: messagesLoading } = useQuery({
     queryKey: [`/api/conversations/${conversationId}/messages`],

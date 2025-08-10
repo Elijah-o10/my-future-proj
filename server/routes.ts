@@ -48,6 +48,30 @@ Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
     }
   });
 
+  // Get current user endpoint for client authentication check
+  app.get("/api/auth/user", async (req, res) => {
+    try {
+      // For now, check if user data is passed in a header (from localStorage)
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ message: "No authentication provided" });
+      }
+      
+      const userId = authHeader.replace('Bearer ', '');
+      const user = await storage.getUser(parseInt(userId));
+      
+      if (!user) {
+        return res.status(401).json({ message: "User not found" });
+      }
+      
+      // Don't send password back to client
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      res.status(401).json({ message: "Authentication failed" });
+    }
+  });
+
   // Users
   app.get("/api/users/:id", async (req, res) => {
     try {

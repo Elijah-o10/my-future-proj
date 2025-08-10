@@ -7,8 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { apiRequest } from "@/lib/queryClient";
-// Since useAuth might not exist yet, I'll implement basic auth check
-// import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/useAuth";
 
 interface MessageButtonProps {
   recipientUserId: number;
@@ -38,12 +37,7 @@ export function MessageButton({
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
-  // For now, check if user is authenticated via query
-  const { data: currentUser, isLoading: userLoading } = useQuery<any>({
-    queryKey: ["/api/auth/user"],
-    retry: false,
-  });
-  const isAuthenticated = !!currentUser;
+  const { user: currentUser, isAuthenticated } = useAuth();
 
   const createConversationMutation = useMutation({
     mutationFn: async () => {
@@ -128,12 +122,7 @@ export function MessagePreviewCard({
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   
-  // Check authentication
-  const { data: currentUser } = useQuery<any>({
-    queryKey: ["/api/auth/user"],
-    retry: false,
-  });
-  const isAuthenticated = !!currentUser;
+  const { user: currentUser, isAuthenticated } = useAuth();
   
   const createConversationMutation = useMutation({
     mutationFn: async () => {
