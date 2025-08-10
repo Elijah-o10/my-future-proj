@@ -33,7 +33,7 @@ export default function AboutCreator() {
                       className="w-full h-full rounded-full object-contain"
                     />
                   </div>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-2">[Your Name]</h2>
+                  <h2 className="text-2xl font-bold text-gray-900 mb-2">Elijah Rivera Alonzo</h2>
                   <p className="text-purple-600 font-semibold mb-2">Full-Stack Developer</p>
                   <div className="flex items-center justify-center text-gray-600 mb-4">
                     <MapPin className="h-4 w-4 mr-1" />
