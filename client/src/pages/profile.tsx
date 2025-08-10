@@ -2,6 +2,7 @@ import Header from "../components/header";
 import Footer from "../components/footer";
 import ServiceCard from "../components/service-card";
 import ProductCard from "../components/product-card";
+import ReviewForm from "../components/review-form";
 import { useQuery } from "@tanstack/react-query";
 import { useRoute } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -206,6 +207,15 @@ export default function Profile() {
 
           <TabsContent value="reviews" className="mt-6">
             <div className="space-y-6">
+              {/* Review Form */}
+              <ReviewForm 
+                toUserId={userId}
+                onSuccess={() => {
+                  // Reviews will be refetched automatically by the form component
+                }}
+              />
+
+              {/* Reviews List */}
               {reviewsLoading ? (
                 Array.from({ length: 3 }).map((_, i) => (
                   <div key={i} className="bg-white rounded-lg p-6 border border-slate-200">
@@ -215,22 +225,27 @@ export default function Profile() {
                 ))
               ) : reviews && reviews.length > 0 ? (
                 reviews.map((review) => (
-                  <div key={review.id} className="bg-white rounded-lg p-6 border border-slate-200">
-                    <div className="flex items-center mb-3">
-                      <div className="flex text-amber-400 mr-3">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <i
-                            key={i}
-                            className={`fas fa-star ${i < review.rating ? "" : "opacity-30"}`}
-                          ></i>
-                        ))}
+                  <div key={review.id} className="bg-white rounded-lg p-6 border border-slate-200 shadow-sm">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center">
+                        <div className="flex text-amber-400 mr-3">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <i
+                              key={i}
+                              className={`fas fa-star ${i < review.rating ? "" : "opacity-30"}`}
+                            ></i>
+                          ))}
+                        </div>
+                        <span className="text-sm text-slate-600">
+                          {review.rating}/5 stars
+                        </span>
                       </div>
-                      <span className="text-sm text-slate-600">
+                      <span className="text-sm text-slate-500">
                         {review.createdAt ? new Date(review.createdAt).toLocaleDateString() : ""}
                       </span>
                     </div>
                     {review.comment && (
-                      <p className="text-slate-700">{review.comment}</p>
+                      <p className="text-slate-700 leading-relaxed">{review.comment}</p>
                     )}
                   </div>
                 ))
@@ -238,7 +253,7 @@ export default function Profile() {
                 <div className="text-center py-12">
                   <i className="fas fa-comment-alt text-4xl text-slate-400 mb-4"></i>
                   <h3 className="text-xl font-semibold text-slate-700 mb-2">No reviews yet</h3>
-                  <p className="text-slate-600">This user hasn't received any reviews.</p>
+                  <p className="text-slate-600">This user hasn't received any reviews yet.</p>
                 </div>
               )}
             </div>
