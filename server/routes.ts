@@ -25,6 +25,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 Allow: /
 Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
   });
+
+  // Serve manifest.json for PWA
+  app.get('/manifest.json', (req, res) => {
+    res.sendFile(path.join(__dirname, '../client/public/manifest.json'));
+  });
   // Authentication
   app.post("/api/auth/login", async (req, res) => {
     try {
