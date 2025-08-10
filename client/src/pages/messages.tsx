@@ -157,7 +157,7 @@ export default function Messages() {
                         </div>
                         
                         {conversation.lastMessage && !conversation.lastMessage.isRead && 
-                         conversation.lastMessage.fromUserId !== CURRENT_USER_ID && (
+                         conversation.lastMessage.fromUserId !== currentUser?.id && (
                           <div className="h-3 w-3 bg-purple-600 rounded-full flex-shrink-0"></div>
                         )}
                       </div>

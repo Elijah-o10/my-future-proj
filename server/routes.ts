@@ -203,10 +203,12 @@ Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
     }
   });
 
+  // Nearby services - this must come before /api/services/:id to avoid route conflicts
   app.get("/api/services/nearby", async (req, res) => {
-
     try {
       const { latitude, longitude, radius = 50, categoryId, search } = req.query;
+      
+      console.log("Nearby services request:", { latitude, longitude, radius, categoryId, search });
       
       if (!latitude || !longitude) {
         return res.status(400).json({ message: "Latitude and longitude are required" });
@@ -225,7 +227,9 @@ Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
         search: search as string,
       };
       
+      console.log("Calling getNearbyServices with:", { lat, lon, radiusKm, filters });
       const services = await storage.getNearbyServices(lat, lon, radiusKm, filters);
+      console.log("Found nearby services:", services.length);
       res.json(services);
     } catch (error) {
       console.error("Error getting nearby services:", error);
@@ -234,9 +238,10 @@ Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
   });
 
   app.get("/api/products/nearby", async (req, res) => {
-
     try {
       const { latitude, longitude, radius = 50, categoryId, condition, search } = req.query;
+      
+      console.log("Nearby products request:", { latitude, longitude, radius, categoryId, condition, search });
       
       if (!latitude || !longitude) {
         return res.status(400).json({ message: "Latitude and longitude are required" });
@@ -256,11 +261,23 @@ Sitemap: https://the-neighborhood.replit.app/sitemap.xml`);
         search: search as string,
       };
       
+      console.log("Calling getNearbyProducts with:", { lat, lon, radiusKm, filters });
       const products = await storage.getNearbyProducts(lat, lon, radiusKm, filters);
+      console.log("Found nearby products:", products.length);
       res.json(products);
     } catch (error) {
       console.error("Error getting nearby products:", error);
       res.status(500).json({ message: "Failed to get nearby products", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  // Test route to debug nearby services  
+  app.get("/api/test/nearby", async (req, res) => {
+    try {
+      console.log("Test route called!");
+      res.json({ message: "Test route works", query: req.query });
+    } catch (error) {
+      res.status(500).json({ error: "Test route failed" });
     }
   });
 
